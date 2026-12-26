@@ -1,9 +1,0 @@
-F:\PROJECTS\Windows app\Optimizator\target\release\build\accesskit_winit/57fed8c564f295af\out\accesskit_winit-57fed8c564f295af.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\mod.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\windows.rs
-
-F:\PROJECTS\Windows app\Optimizator\target\release\build\accesskit_winit/57fed8c564f295af\out\libaccesskit_winit-57fed8c564f295af.rlib: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\mod.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\windows.rs
-
-F:\PROJECTS\Windows app\Optimizator\target\release\build\accesskit_winit/57fed8c564f295af\out\libaccesskit_winit-57fed8c564f295af.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\mod.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\windows.rs
-
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\lib.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\mod.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\accesskit_winit-0.34.3\src\platform_impl\windows.rs:

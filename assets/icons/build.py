@@ -10,6 +10,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 NAMES = """
+arrow_down arrow_import arrow_sync arrow_up color edit folder folder_link key local_language plug_connected save
+weather_moon wrench_screwdriver
 database cloud add apps arrow_clockwise arrow_download arrow_reset arrow_right arrow_undo battery_charge board bot
 box braces branch_fork broom bug calculator camera chat checkmark checkmark_circle chevron_down chevron_up
 clock cloud_arrow_down code copy cursor delete desktop developer_board dismiss dismiss_circle document_data

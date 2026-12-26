@@ -1,9 +1,9 @@
 //! Performance & Input page.
 
-use eframe::egui::{self, RichText, Sense, Ui, Vec2};
+use eframe::egui::{self, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 
-use super::theme::{self, ACCENT, AMBER, GREEN, Icon, Look, MUTED, RED, bold, button, button_as, icon, muted, notice, para, section, status, toggle};
+use super::theme::{self, rich, Tip, Icon, Look, bold, button, button_as, icon, muted, notice, para, section, status, toggle, pal};
 use super::{App, Confirm, page, restore_choice};
 use crate::elevation;
 use crate::performance::{self, PerfInfo, SESSION, SessionOptions, TimerGuard};
@@ -91,7 +91,7 @@ impl App {
             });
         });
         let y = ui.cursor().top() - 6.0;
-        ui.painter().hline(ui.max_rect().left()..=ui.max_rect().right() - 16.0, y, egui::Stroke::new(1.0, theme::BORDER));
+        ui.painter().hline(ui.max_rect().left()..=ui.max_rect().right() - 16.0, y, egui::Stroke::new(1.0, theme::pal().border));
         ui.add_space(6.0);
         if self.perf.info.is_none() {
             ui.label(muted("Reading startup entries, drivers and input settings..."));
@@ -111,11 +111,11 @@ impl App {
         ui.horizontal(|ui| {
             theme::search(ui, &mut self.perf.search, "Name, publisher, updater, telemetry...", 320.0);
             ui.add_space(6.0);
-            ui.checkbox(&mut self.perf.show_locked, "Show locked entries");
+            ui.checkbox(&mut self.perf.show_locked, theme::tr("Show locked entries"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(16.0);
                 if button(ui, Icon::ArrowUndo, "Restore original state", false, can && undoable > 0)
-                    .on_hover_text(format!("{undoable} startup changes made with WinForge"))
+                    .tip(format!("{undoable} startup changes made with WinForge"))
                     .clicked()
                 {
                     self.confirm = Some(Confirm::UndoGroup("startup:", "all startup changes made with WinForge"));
@@ -124,7 +124,7 @@ impl App {
         });
         let Some(info) = &self.perf.info else { return };
         if let Some(w) = &info.warning {
-            ui.colored_label(AMBER, w);
+            ui.colored_label(pal().amber, theme::tr(w));
         }
         let q = self.perf.search.trim().to_lowercase();
         let rows: Vec<_> = info
@@ -156,7 +156,7 @@ impl App {
             .column(Column::remainder().at_least(80.0).clip(true))
             .header(32.0, |mut h| {
                 for t in ["", "Name", "", "Type", "Publisher", "Command"] {
-                    h.col(|ui| { ui.label(bold(t, 13.0).color(MUTED)); });
+                    h.col(|ui| { ui.label(bold(t, 13.0).color(pal().muted)); });
                 }
             })
             .body(|body| {
@@ -165,7 +165,7 @@ impl App {
                     row.col(|ui| {
                         if let Some(why) = i.lock {
                             ui.add_space(10.0);
-                            ui.label(icon(Icon::LockClosed, 17.0, MUTED)).on_hover_text(format!("Locked: {why}"));
+                            ui.label(icon(Icon::LockClosed, 17.0, pal().muted)).tip(format!("Locked: {why}"));
                         } else {
                             let mut on = i.enabled;
                             ui.add_enabled_ui(can, |ui| {
@@ -177,14 +177,14 @@ impl App {
                     });
                     row.col(|ui| { ui.add(egui::Label::new(i.name.as_str()).truncate()); });
                     row.col(|ui| match (i.lock, i.tag) {
-                        (Some(why), _) => { status(ui, "Locked", MUTED).on_hover_text(why); }
-                        (_, Some("Telemetry")) => { status(ui, "Telemetry", AMBER); }
-                        (_, Some(t)) => { status(ui, t, ACCENT); }
+                        (Some(why), _) => { status(ui, "Locked", pal().muted).tip(why); }
+                        (_, Some("Telemetry")) => { status(ui, "Telemetry", pal().amber); }
+                        (_, Some(t)) => { status(ui, t, pal().accent); }
                         _ => {}
                     });
                     row.col(|ui| { ui.label(muted(i.source.label())); });
                     row.col(|ui| { ui.add(egui::Label::new(muted(if i.publisher.is_empty() { "-" } else { &i.publisher })).truncate()); });
-                    row.col(|ui| { ui.add(egui::Label::new(muted(i.command.as_str())).truncate()).on_hover_text(&i.command); });
+                    row.col(|ui| { ui.add(egui::Label::new(muted(i.command.as_str())).truncate()).tip(&i.command); });
                 });
             });
         match change {
@@ -192,7 +192,7 @@ impl App {
                 let title = format!("{} {name}", if on { "Enable" } else { "Disable" });
                 self.quick(QuickItem { id, title, steps: vec![step], reboot: false });
             }
-            Some((.., Err(e))) => self.note(e, RED),
+            Some((.., Err(e))) => self.note(e, pal().red),
             None => {}
         }
     }
@@ -210,8 +210,8 @@ impl App {
                         ui.spacing_mut().item_spacing.x = 12.0;
                         ui.label(bold(g.name.as_str(), 14.0));
                         match g.age_days {
-                            Some(d) if url.is_some() && d > 180 => { status(ui, "Over 6 months old", AMBER); }
-                            Some(d) if url.is_some() && d >= 0 => { status(ui, &format!("{d} days old"), GREEN); }
+                            Some(d) if url.is_some() && d > 180 => { status(ui, "Over 6 months old", pal().amber); }
+                            Some(d) if url.is_some() && d >= 0 => { status(ui, &format!("{d} days old"), pal().green); }
                             _ => {}
                         }
                     });
@@ -227,10 +227,10 @@ impl App {
                     let Some(url) = url else { return };
                     if theme::icon_button(ui, Icon::Copy, "Copy link", true).clicked() {
                         ui.ctx().copy_text(url.into());
-                        toast = Some(("Link copied".into(), GREEN));
+                        toast = Some(("Link copied".into(), pal().green));
                     }
                     if button(ui, Icon::Globe, "Official driver page", false, true).clicked() && !elevation::shell_open(url) {
-                        toast = Some(("The browser could not be opened".to_owned(), RED));
+                        toast = Some(("The browser could not be opened".to_owned(), pal().red));
                     }
                 });
             }
@@ -238,7 +238,7 @@ impl App {
         ui.label(muted("WinForge shows the age of your driver. It cannot see whether a newer one exists; check the official page."));
 
         section(ui, "MSI mode (message-signaled interrupts)");
-        notice(ui, Icon::Warning, AMBER,
+        notice(ui, Icon::Warning, pal().amber,
             "Leave this alone unless you are fixing a latency problem. Most devices already use MSI, and a wrong setting can cause a black screen, no network, or Windows failing to start. If that happens, start in Safe Mode and undo it there. Installing a driver may reset it.");
         theme::list(ui, |ui| {
             for d in &info.msi {
@@ -258,14 +258,14 @@ impl App {
                         if toggle(ui, &mut v, &format!("MSI mode for {}", d.name)).changed() {
                             match d.toggle(v) {
                                 Ok(item) => review = Some(MsiReview { item, accepted: false, restore_point: false }),
-                                Err(e) => toast = Some((e, RED)),
+                                Err(e) => toast = Some((e, pal().red)),
                             }
                         }
                     });
                     match d.msi {
-                        Some(true) => status(ui, "MSI on", GREEN),
-                        Some(false) => status(ui, "MSI off", AMBER),
-                        None => status(ui, "Not set by driver", MUTED),
+                        Some(true) => status(ui, "MSI on", pal().green),
+                        Some(false) => status(ui, "MSI off", pal().amber),
+                        None => status(ui, "Not set by driver", pal().muted),
                     };
                     if self.pending(&id) > 0 && button_as(ui, Icon::ArrowUndo, "Undo", Look::Quiet, can).clicked() {
                         undo = Some(id.clone());
@@ -299,18 +299,18 @@ impl App {
             let (p, name, text, ic) = profiles[i];
             let current = plan == p.guid();
             if current {
-                ui.painter().rect_stroke(rect, egui::CornerRadius::same(8), egui::Stroke::new(1.5, ACCENT), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(rect, egui::CornerRadius::same(8), egui::Stroke::new(1.5, pal().accent), egui::StrokeKind::Inside);
             }
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
-                theme::paint_icon(ui.painter(), r.center(), ic, 21.0, if current { ACCENT } else { MUTED }, current);
+                theme::paint_icon(ui.painter(), r.center(), ic, 21.0, if current { pal().accent } else { pal().muted }, current);
                 ui.label(bold(name, 14.5));
             });
-            para(ui, RichText::new(text).size(13.0).color(MUTED));
+            para(ui, rich(text).size(13.0).color(pal().muted));
             let foot = egui::Rect::from_min_max(egui::pos2(rect.left() + 16.0, rect.bottom() - 48.0), rect.max - egui::vec2(14.0, 12.0));
             let mut f = ui.new_child(egui::UiBuilder::new().max_rect(foot).layout(egui::Layout::left_to_right(egui::Align::Center)));
             if current {
-                status(&mut f, "In use", GREEN);
+                status(&mut f, "In use", pal().green);
             } else if button(&mut f, Icon::Checkmark, &format!("Use {name}"), false, can && !active).clicked() {
                 switch = Some(p);
             }
@@ -328,18 +328,18 @@ impl App {
         section(ui, "Gaming session");
         let held = self.perf.timer.is_some();
         theme::list(ui, |ui| {
-            theme::row_filled(ui, Icon::Games, if active { GREEN } else { ACCENT }, 210.0, |ui| {
+            theme::row_filled(ui, Icon::Games, if active { pal().green } else { pal().accent }, 210.0, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     ui.label(bold("Quiet the background while you play", 14.0));
                     if active {
-                        status(ui, "Session active", GREEN);
+                        status(ui, "Session active", pal().green);
                     }
                     if held {
-                        status(ui, "1 ms timer held", MUTED);
+                        status(ui, "1 ms timer held", pal().muted);
                     }
                 });
-                para(ui, RichText::new("Stays on until you restore it. Programs get the lowest priority but are not closed or frozen, so tabs, downloads and calls survive. Services are stopped, not disabled; Windows may start its update service again by itself.").size(13.0).color(MUTED));
+                para(ui, rich("Stays on until you restore it. Programs get the lowest priority but are not closed or frozen, so tabs, downloads and calls survive. Services are stopped, not disabled; Windows may start its update service again by itself.").size(13.0).color(pal().muted));
             }, |ui| {
                 if active {
                     if button(ui, Icon::ArrowReset, "Restore session", true, can).clicked() {
@@ -348,7 +348,7 @@ impl App {
                 } else if button(ui, Icon::Play, "Start gaming session", true, can).clicked() {
                     let item = performance::session_item(self.perf.session);
                     if item.steps.is_empty() {
-                        self.note("Nothing to pause: none of these are running", AMBER);
+                        self.note("Nothing to pause: none of these are running", pal().amber);
                     } else {
                         self.perf.timer = if self.perf.hold_timer { TimerGuard::acquire(global) } else { None };
                         self.quick(item);
@@ -364,14 +364,14 @@ impl App {
                 (Icon::ArrowDownload, &mut o.updates, "Pause Windows Update downloads", ""),
             ] {
                 theme::row(ui, ic, 44.0, |ui| {
-                    ui.label(title);
+                    ui.label(rich(title));
                     if !text.is_empty() {
                         para(ui, muted(text));
                     }
                 }, |ui| { ui.add_enabled_ui(!active, |ui| toggle(ui, on, title)); });
             }
             theme::row(ui, Icon::Timer, 44.0, |ui| {
-                ui.label("Hold a 1 ms system timer");
+                ui.label(rich("Hold a 1 ms system timer"));
                 if !global {
                     para(ui, muted("Only useful with system-wide timer requests, below."));
                 }
@@ -382,7 +382,7 @@ impl App {
         theme::list(ui, |ui| {
             theme::row(ui, Icon::Clock, 90.0, |ui| {
                 ui.label(bold("Current system timer", 14.0));
-                para(ui, RichText::new("Since Windows 10 version 2004, a timer request speeds up only the program that makes it. Games already ask for what they need, so 'timer resolution' tools usually do nothing for them.").size(13.0).color(MUTED));
+                para(ui, rich("Since Windows 10 version 2004, a timer request speeds up only the program that makes it. Games already ask for what they need, so 'timer resolution' tools usually do nothing for them.").size(13.0).color(pal().muted));
             }, |ui| { ui.label(bold(timer_ms.map_or("unknown".into(), |t| format!("{t:.2} ms")), 14.5)); });
             if self.env.build >= 22000 {
                 let mut on = global;
@@ -390,9 +390,9 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 12.0;
                         ui.label(bold("System-wide timer requests", 14.0));
-                        status(ui, "Needs restart", ACCENT);
+                        status(ui, "Needs restart", pal().accent);
                     });
-                    para(ui, RichText::new("Lets one program's timer request affect all others. Not officially documented by Microsoft; raises idle power use.").size(13.0).color(MUTED));
+                    para(ui, rich("Lets one program's timer request affect all others. Not officially documented by Microsoft; raises idle power use.").size(13.0).color(pal().muted));
                 }, |ui| {
                     ui.add_enabled_ui(can, |ui| {
                         if toggle(ui, &mut on, "System-wide timer requests").changed() {
@@ -417,7 +417,7 @@ impl App {
         let can = self.can_change();
         theme::row(ui, ic, 44.0, |ui| {
             ui.label(bold(title, 14.0));
-            para(ui, RichText::new(text).size(13.0).color(MUTED));
+            para(ui, rich(text).size(13.0).color(pal().muted));
         }, |ui| {
             let mut v = on;
             ui.add_enabled_ui(can, |ui| {
@@ -438,7 +438,7 @@ impl App {
             |off| performance::acceleration_item(!off)));
         section(ui, "Keyboard");
         if input.sticky_in_use {
-            notice(ui, Icon::Info, AMBER, "Sticky Keys or Filter Keys is in use on this account. Turning it off can make the keyboard harder to use for someone who relies on it.");
+            notice(ui, Icon::Info, pal().amber, "Sticky Keys or Filter Keys is in use on this account. Turning it off can make the keyboard harder to use for someone who relies on it.");
         }
         let can = self.can_change();
         let (mut delay, mut rate) = self.perf.keyboard.unwrap_or((input.delay, input.rate));
@@ -480,11 +480,11 @@ impl App {
         let mut keep = true;
         let resp = egui::Modal::new(egui::Id::unique("msi")).frame(theme::dialog()).show(ctx, |ui| {
             ui.set_width(540.0);
-            theme::dialog_head(ui, Icon::Warning, AMBER, "Change interrupt mode?", &r.item.title);
-            notice(ui, Icon::ShieldError, RED, "If the screen stays black or Windows does not start afterwards: interrupt startup three times to reach Windows Recovery, choose Troubleshoot > Advanced options > Startup Settings, start in Safe Mode, and open the undo file named below.");
+            theme::dialog_head(ui, Icon::Warning, pal().amber, "Change interrupt mode?", &r.item.title);
+            notice(ui, Icon::ShieldError, pal().red, "If the screen stays black or Windows does not start afterwards: interrupt startup three times to reach Windows Recovery, choose Troubleshoot > Advanced options > Startup Settings, start in Safe Mode, and open the undo file named below.");
             ui.add(egui::Label::new(muted(r"The current value is saved first, in a snapshot and in C:\ProgramData\WinForge\registry\<newest folder>\undo-msi-mode.reg. Activity shows the exact path; write it down.")).wrap());
             restore_choice(ui, &mut r.restore_point);
-            ui.checkbox(&mut r.accepted, RichText::new("I know how to get back into Windows if this goes wrong").color(RED));
+            ui.checkbox(&mut r.accepted, rich("I know how to get back into Windows if this goes wrong").color(pal().red));
             theme::dialog_foot(ui, |ui| {
                 if button_as(ui, Icon::Checkmark, "Change and restart later", Look::Danger, self.can_change() && r.accepted).clicked() {
                     self.console = true;

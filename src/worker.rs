@@ -12,10 +12,12 @@ use serde::Serialize;
 
 use crate::backup::{self, Session, Snapshot};
 use crate::cleaner::{self, CleanReport, CleanRequest, Live, ScanRequest, ScanResult};
+use crate::devenv::{self, DevInfo};
 use crate::exec;
-use crate::installer::{self, Outcome};
+use crate::installer::{self, Action, Installed, Outcome};
 use crate::net_bench::{self, BenchRun, DnsResult, Target};
 use crate::performance::{self, PerfInfo};
+use crate::ports::{self, Listener};
 use crate::sysinfo::{self, Env};
 use crate::tweaks::{self, AppxMap, Change, Risk, State, Step, Tweak, appx::AppxApp};
 
@@ -83,7 +85,11 @@ pub enum Job {
     Apply { sel: Selection, restore_point: bool },
     RestorePoint,
     Undo { snap: Snapshot, only: Option<String> },
-    Install(Vec<String>),
+    Packages(Action, Vec<String>),
+    ScanDev,
+    StopPort(Listener),
+    /// Not stored anywhere, and never logged with its passphrase.
+    SshKey { name: String, comment: String, passphrase: String },
     RepairWinget,
     ResetSources,
     ScanPerf,
@@ -105,6 +111,9 @@ pub enum Event {
     Scan(Box<Scan>),
     Plan(Vec<PlanItem>, Selection),
     Package(String, PkgStatus),
+    /// `None` if winget could not tell.
+    Installed(Option<Installed>),
+    Dev(Box<DevInfo>),
     Perf(Box<PerfInfo>),
     States(Vec<(&'static str, State)>),
     Bench(BenchRun),
@@ -206,7 +215,7 @@ impl Worker {
 }
 
 fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<String, String> {
-    let changes_system = !matches!(job, Job::Scan | Job::Plan(_) | Job::ScanStorage(_) | Job::ScanPerf | Job::Bench { .. } | Job::DnsBench(_));
+    let changes_system = !matches!(job, Job::Scan | Job::ScanDev | Job::Plan(_) | Job::ScanStorage(_) | Job::ScanPerf | Job::Bench { .. } | Job::DnsBench(_));
     if changes_system && !env.elevated {
         return Err("Preview mode: restart as administrator to make changes".into());
     }
@@ -275,7 +284,28 @@ fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<Strin
             s.send(Event::Dns(r));
             Ok("DNS test finished".into())
         }
-        Job::Install(ids) => install(&ids, env, winget, s),
+        Job::Packages(action, ids) => {
+            let r = packages(action, &ids, env, winget, s);
+            list_installed(winget, s);
+            r
+        }
+        Job::ScanDev => {
+            s.send(Event::Progress("Reading PATH, Git and ports".into(), 0.0));
+            s.send(Event::Dev(Box::new(devenv::scan(env))));
+            Ok(String::new())
+        }
+        Job::StopPort(l) => {
+            s.progress(format!("Stopping {}", l.name), 0, 1);
+            let r = ports::stop(&l);
+            s.send(Event::Dev(Box::new(devenv::scan(env))));
+            r.map(|()| format!("{} (process {}) was stopped", l.name, l.pid)).map_err(|e| format!("{}: {e}", l.name))
+        }
+        Job::SshKey { name, comment, passphrase } => {
+            s.progress("Creating the SSH key", 0, 1);
+            let r = devenv::create_key(env, &name, &comment, &passphrase);
+            s.send(Event::Dev(Box::new(devenv::scan(env))));
+            r.map(|p| format!("SSH key created: {}", p.display()))
+        }
         Job::RepairWinget => {
             s.progress("Repairing winget", 0, 1);
             let r = installer::repair();
@@ -343,6 +373,18 @@ fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<Strin
     }
 }
 
+fn list_installed(winget: Option<&Path>, s: &mut Sink) {
+    let Some(w) = winget else { return };
+    s.send(Event::Progress("Checking installed apps".into(), 1.0));
+    match installer::list(w) {
+        Ok(m) => s.send(Event::Installed(Some(m))),
+        Err(e) => {
+            s.log(Level::Warn, format!("Cannot list installed apps: {e}"));
+            s.send(Event::Installed(None));
+        }
+    }
+}
+
 fn scan(env: &Env, s: &mut Sink) {
     s.send(Event::Progress("Scanning this PC".into(), 0.0));
     // Independent slow queries run side by side.
@@ -362,6 +404,11 @@ fn scan(env: &Env, s: &mut Sink) {
         }
         Err(_) => AppxMap::new(),
     };
+    let mut states = states;
+    // Without the Widgets app there is nothing to turn off.
+    if !appx.is_empty() && !appx.contains_key("MicrosoftWindows.Client.WebExperience") && states.get("widgets") == Some(&tweaks::State::Off) {
+        states.insert("widgets", tweaks::State::Unavailable);
+    }
     let winget = installer::locate(appx.get("Microsoft.DesktopAppInstaller").map(|p| p.full_name.as_str()));
     s.log(
         Level::Info,
@@ -371,6 +418,7 @@ fn scan(env: &Env, s: &mut Sink) {
             winget.as_ref().map_or("not found", |w| w.1.as_str())
         ),
     );
+    let exe = winget.as_ref().map(|w| w.0.clone());
     s.send(Event::Scan(Box::new(Scan {
         states,
         appx,
@@ -378,6 +426,7 @@ fn scan(env: &Env, s: &mut Sink) {
         restore_point: rp.unwrap_or(None),
         vbs: vbs.unwrap_or_else(|_| "unknown".into()),
     })));
+    list_installed(exe.as_deref(), s);
 }
 
 fn vbs_status() -> String {
@@ -546,7 +595,14 @@ fn after_change<'a>(ids: impl Iterator<Item = &'a str>, env: &Env, s: &mut Sink)
     // Startup and profile switches overlap with these catalog entries.
     let related = ["telemetry-tasks", "power-high", "power-ultimate"].iter().filter_map(|i| tweaks::find(i));
     s.send(Event::States(known.chain(related).map(|t| (t.id, tweaks::detect(t, env))).collect()));
-    if ids.iter().any(|i| *i != "dns") {
+    let dev = |i: &&str| ["env-", "git-", "port-"].iter().any(|p| i.starts_with(p));
+    if ids.iter().any(|i| i.starts_with("env-")) {
+        devenv::broadcast();
+    }
+    if ids.iter().any(dev) {
+        s.send(Event::Dev(Box::new(devenv::scan(env))));
+    }
+    if ids.iter().any(|i| *i != "dns" && !dev(i)) {
         scan_perf(env, s);
     }
 }
@@ -630,7 +686,7 @@ fn undo(mut snap: Snapshot, only: Option<&str>, env: &Env, winget: Option<&Path>
     summary("changes restored", done, failed)
 }
 
-fn install(ids: &[String], env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<String, String> {
+fn packages(action: Action, ids: &[String], env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<String, String> {
     let winget = winget.ok_or("winget is not available; use Repair winget first")?;
     for id in ids {
         s.send(Event::Package(id.clone(), PkgStatus::Queued));
@@ -644,10 +700,15 @@ fn install(ids: &[String], env: &Env, winget: Option<&Path>, s: &mut Sink) -> Re
             }
             break;
         }
-        s.progress(format!("Installing {id}"), i, ids.len());
+        let (verb, cmd) = match action {
+            Action::Install => ("Installing", "install"),
+            Action::Upgrade => ("Updating", "upgrade"),
+            Action::Uninstall => ("Uninstalling", "uninstall"),
+        };
+        s.progress(format!("{verb} {id}"), i, ids.len());
         s.send(Event::Package(id.clone(), PkgStatus::Running));
-        s.log(Level::Info, format!("winget install {id}"));
-        let r = installer::install(winget, id, &mut |l| {
+        s.log(Level::Info, format!("winget {cmd} {id}"));
+        let r = installer::run(action, winget, id, &mut |l| {
             if !installer::is_noise(l) {
                 s.log(Level::Output, l.trim());
             }
@@ -658,7 +719,17 @@ fn install(ids: &[String], env: &Env, winget: Option<&Path>, s: &mut Sink) -> Re
                 if o == Outcome::RebootNeeded {
                     s.send(Event::RebootNeeded);
                 }
-                PkgStatus::Done(check_install(winget, id, &o, env, s))
+                PkgStatus::Done(match action {
+                    Action::Uninstall if installer::is_listed(winget, id) => {
+                        s.log(Level::Warn, format!("{id}: the uninstaller finished, but winget still lists it"));
+                        "Still listed; a restart may be needed".into()
+                    }
+                    Action::Uninstall => {
+                        s.log(Level::Ok, format!("{id}: uninstalled"));
+                        "Uninstalled".into()
+                    }
+                    _ => check_install(winget, id, &o, env, s),
+                })
             }
             Err(e) => {
                 failed += 1;
@@ -668,7 +739,7 @@ fn install(ids: &[String], env: &Env, winget: Option<&Path>, s: &mut Sink) -> Re
         };
         s.send(Event::Package(id.clone(), status));
     }
-    summary("packages ready", done, failed)
+    summary(if action == Action::Uninstall { "apps uninstalled" } else { "packages ready" }, done, failed)
 }
 
 /// Confirm the result independently of the installer's exit code.

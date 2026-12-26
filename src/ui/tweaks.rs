@@ -1,8 +1,8 @@
 //! Debloat, FPS & System, and Network pages.
 
-use eframe::egui::{self, RichText, Ui};
+use eframe::egui::{self, Ui};
 
-use super::theme::{self, ACCENT, AMBER, GREEN, Icon, Look, MUTED, RED, badge, bold, button, button_as, muted, notice_with, para, risk_badge, section, status, toggle};
+use super::theme::{self, rich, Tip, Icon, Look, badge, bold, button, button_as, muted, notice_with, para, risk_badge, section, status, toggle, pal};
 use super::{App, Confirm, Tab, page};
 use crate::network;
 use crate::tweaks::{Page, Risk, State, Tweak, appx::{APPS, AppxApp}, catalog::TWEAKS};
@@ -48,6 +48,13 @@ fn tweak_icon(id: &str) -> Icon {
         "nic-power" => Icon::BatteryCharge,
         "nic-eee" => Icon::LeafTwo,
         "nic-rss" | "nic-intmod" => Icon::VirtualNetwork,
+        "wsl" => Icon::WindowConsole,
+        "hyper-v" => Icon::DeveloperBoard,
+        "sandbox" => Icon::Box,
+        "hypervisor-platform" => Icon::Phone,
+        "dev-mode" => Icon::Code,
+        "long-paths" => Icon::FolderLink,
+        "file-ext" => Icon::DocumentData,
         _ => Icon::Settings,
     }
 }
@@ -79,21 +86,21 @@ impl App {
                 ui.label(bold(t.title, 14.0));
                 risk_badge(ui, t.risk);
                 if t.reboot {
-                    status(ui, "Needs restart", ACCENT);
+                    status(ui, "Needs restart", pal().accent);
                 }
                 if t.security {
-                    badge(ui, "Lowers security", RED);
+                    badge(ui, "Lowers security", pal().red);
                 }
             });
-            para(ui, RichText::new(t.desc).size(13.0).color(MUTED));
+            para(ui, rich(t.desc).size(13.0).color(pal().muted));
             if !t.warning.is_empty() {
-                para(ui, RichText::new(t.warning).size(13.0).color(if t.risk == Risk::Extreme { RED } else { AMBER }));
+                para(ui, rich(t.warning).size(13.0).color(if t.risk == Risk::Extreme { pal().red } else { pal().amber }));
             }
         }, |ui| {
             ui.add_enabled_ui(!locked, |ui| changed = toggle(ui, &mut on, t.title).changed());
             match state {
-                Some(State::Applied) => { status(ui, "Active", GREEN).on_hover_text("Already set on this PC. If WinForge set it, undo it in Logs & Rollback"); }
-                Some(State::Partial) => { status(ui, "Partly active", AMBER); }
+                Some(State::Applied) => { status(ui, "Active", pal().green).tip("Already set on this PC. If WinForge set it, undo it in Logs & Rollback"); }
+                Some(State::Partial) => { status(ui, "Partly active", pal().amber); }
                 Some(State::Unavailable) => { ui.label(muted("Not on this PC")); }
                 Some(State::Off) => {}
                 None => { ui.label(muted("Checking...")); }
@@ -113,7 +120,7 @@ impl App {
     }
 
     /// Returns whether anything matched the search.
-    fn tweak_groups(&mut self, ui: &mut Ui, which: Page) -> bool {
+    pub(super) fn tweak_groups(&mut self, ui: &mut Ui, which: Page) -> bool {
         let shown: Vec<_> = TWEAKS.iter().filter(|t| t.page == which && matches(&self.search, &[t.title, t.desc, t.group])).collect();
         for group in shown.chunk_by(|a, b| a.group == b.group) {
             section(ui, group[0].group);
@@ -139,14 +146,14 @@ impl App {
         let mut on = self.apps.contains(a.name);
         theme::cell_row(ui, rect, app_icon(a.name), 40.0, |ui| {
             ui.horizontal(|ui| {
-                ui.add(egui::Label::new(bold(a.title, 13.5)).truncate()).on_hover_text(a.name);
+                ui.add(egui::Label::new(bold(a.title, 13.5)).truncate()).tip(a.name);
                 if a.risk != Risk::Safe {
                     risk_badge(ui, a.risk);
                 }
             });
             if !a.note.is_empty() {
-                let c = if a.note.starts_with("BREAKS") { RED } else { MUTED };
-                ui.add(egui::Label::new(RichText::new(a.note).size(12.5).color(c)).truncate()).on_hover_text(a.note);
+                let c = if a.note.starts_with("BREAKS") { pal().red } else { pal().muted };
+                ui.add(egui::Label::new(rich(a.note).size(12.5).color(c)).truncate()).tip(a.note);
             }
         }, |ui| {
             if toggle(ui, &mut on, a.title).changed() {
@@ -175,8 +182,8 @@ impl App {
                             self.apps.clear();
                         }
                         ui.add_space(6.0);
-                        ui.checkbox(&mut self.all_users, "Remove for all users and new accounts")
-                            .on_hover_text("Also deletes the copy Windows keeps, so undo has to download the app from the Store again");
+                        ui.checkbox(&mut self.all_users, theme::tr("Remove for all users and new accounts"))
+                            .tip("Also deletes the copy Windows keeps, so undo has to download the app from the Store again");
                     });
                     ui.add_space(4.0);
                     let columns = if ui.available_width() < 700.0 { 1 } else { 2 };
@@ -198,7 +205,7 @@ impl App {
         page(ui, "network", |ui| {
             if self.search.is_empty() {
                 ui.add_space(8.0);
-                notice_with(ui, Icon::Info, ACCENT, "Ping is mostly distance and routing. These settings remove delays inside this PC, usually a millisecond or less. A cable instead of Wi-Fi and a nearby game server help far more.", 270.0, |ui| {
+                notice_with(ui, Icon::Info, pal().accent, "Ping is mostly distance and routing. These settings remove delays inside this PC, usually a millisecond or less. A cable instead of Wi-Fi and a nearby game server help far more.", 270.0, |ui| {
                     if button(ui, Icon::Pulse, "Measure latency and choose DNS", false, true).clicked() {
                         self.tab = Tab::Lab;
                     }
@@ -250,7 +257,7 @@ impl App {
                         ui.label(muted(facts.join(", ")));
                     }
                 }, |ui| {
-                    if n.connected { status(ui, "Connected", GREEN) } else { status(ui, "Not connected", MUTED) };
+                    if n.connected { status(ui, "Connected", pal().green) } else { status(ui, "Not connected", pal().muted) };
                 });
             }
         });

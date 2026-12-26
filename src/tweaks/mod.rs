@@ -5,6 +5,7 @@ pub mod appx;
 pub mod catalog;
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 
 use windows_sys::Win32::System::Services::{
     CloseServiceHandle, OpenSCManagerW, OpenServiceW, QueryServiceStatus, SC_MANAGER_CONNECT,
@@ -15,6 +16,7 @@ use windows_sys::Win32::System::Services::{
 use crate::backup::{Prior, Session};
 use crate::elevation::wide;
 use crate::exec::{self, ps_quote, sys32};
+use crate::{devenv, features};
 use crate::network;
 use crate::performance;
 use crate::reg::{self, RawVal, Root};
@@ -26,6 +28,7 @@ pub enum Page {
     Debloat,
     System,
     Network,
+    Dev,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -82,6 +85,8 @@ pub enum Op {
     WindowedOpt,
     NagleOff,
     NicPowerOff,
+    /// Optional Windows feature, switched on.
+    Feature(&'static str),
     /// Advanced adapter property, changed only where the driver already exposes it.
     NicValue(&'static str, &'static str),
 }
@@ -180,6 +185,10 @@ pub enum Step {
     /// Stop until restored or restarted; the start type stays as it is.
     StopService { name: String },
     PauseProcess { pid: u32, created: u64, name: String },
+    RegDelete { root: Root, path: String, name: String },
+    Feature { name: String },
+    /// One setting in the user's Git configuration file.
+    Git { exe: PathBuf, file: String, key: String, value: String },
 }
 
 pub struct Change {
@@ -214,6 +223,7 @@ fn expand(op: &Op, env: &Env) -> Vec<Step> {
         Op::Task(path) => task_enabled(path).map(|_| Step::Task { path: path.into(), enable: false }).into_iter().collect(),
         Op::Power(p) => vec![Step::Power(p)],
         Op::HibernateOff => vec![Step::HibernateOff],
+        Op::Feature(name) => features::enabled(name).map(|_| Step::Feature { name: name.into() }).into_iter().collect(),
         Op::OneDrive => {
             if onedrive_installed(env) { vec![Step::OneDrive] } else { Vec::new() }
         }
@@ -376,6 +386,33 @@ impl Step {
                     to: val.show(),
                 }
             }
+            Step::RegDelete { root, path, name } => {
+                let cur = reg::read(*root, &env.sid, path, name).ok().flatten();
+                Change {
+                    target: format!(r"{}\{path}\{name}", if *root == Root::Machine { "HKLM" } else { "HKCU" }),
+                    needed: cur.is_some(),
+                    from: cur.map_or_else(|| "not set".into(), |v| v.show()),
+                    to: "not set".into(),
+                }
+            }
+            Step::Feature { name } => {
+                let on = features::enabled(name) == Some(true);
+                Change {
+                    target: format!("Windows feature {name}"),
+                    from: if on { "on" } else { "off" }.into(),
+                    to: "on, after a restart".into(),
+                    needed: !on,
+                }
+            }
+            Step::Git { exe, file, key, value } => {
+                let cur = devenv::git_get(exe, file, key);
+                Change {
+                    target: format!("Git {key}"),
+                    needed: cur.as_ref() != Some(value),
+                    from: cur.unwrap_or_else(|| "not set".into()),
+                    to: value.clone(),
+                }
+            }
             Step::Service { name, start: want } => {
                 let (start, delayed) = service_start(name);
                 let off = *want == Start::Disabled;
@@ -480,7 +517,33 @@ impl Step {
                     prior,
                     key_existed,
                 })?;
-                reg::write(*root, &env.sid, path, name, val).map_err(io)?;
+                if let Err(e) = reg::write(*root, &env.sid, path, name, val) {
+                    s.forget_last();
+                    return Err(match e.raw_os_error() {
+                        // Windows guards a few settings with its own driver, even from administrators.
+                        Some(5) if env.elevated && tweak == "widgets" => "Windows protects this setting. Remove 'Widgets platform' from the app list on this page instead".into(),
+                        Some(5) if env.elevated => format!("Windows protects this setting and refused the change ({path}\\{name})"),
+                        _ => io(e),
+                    });
+                }
+                Ok(None)
+            }
+            Step::RegDelete { root, path, name } => {
+                let io = |e: std::io::Error| format!("{path}\\{name}: {e}");
+                let prior = reg::read(*root, &env.sid, path, name).map_err(io)?;
+                s.record(tweak, title, Prior::Reg { root: *root, path: path.clone(), name: name.clone(), prior, key_existed: true })?;
+                reg::restore(*root, &env.sid, path, name, None, true).map_err(io)?;
+                Ok(None)
+            }
+            Step::Feature { name } => {
+                s.record(tweak, title, Prior::Feature { name: name.clone() })?;
+                features::set(name, true)?;
+                Ok(None)
+            }
+            Step::Git { exe, file, key, value } => {
+                let prior = devenv::git_get(exe, file, key);
+                s.record(tweak, title, Prior::Git { file: file.clone(), key: key.clone(), prior })?;
+                devenv::git_set(exe, file, key, Some(value))?;
                 Ok(None)
             }
             Step::Service { name, start: want } => {
@@ -635,6 +698,11 @@ pub fn undo(p: &Prior, env: &Env, winget: Option<&std::path::Path>) -> Result<()
                 exec::tool("powercfg.exe", &["/delete", c])?;
             }
             Ok(())
+        }
+        Prior::Feature { name } => features::set(name, false),
+        Prior::Git { file, key, prior } => {
+            let exe = devenv::git(env).ok_or("Git for Windows was not found")?;
+            devenv::git_set(&exe, file, key, prior.as_deref())
         }
         Prior::Hibernate => exec::tool("powercfg.exe", &["/hibernate", "on"]).map(drop),
         Prior::OneDrive => {

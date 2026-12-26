@@ -29,6 +29,9 @@ pub enum Prior {
     /// Stopped for a gaming session; its start type was not changed.
     StoppedService { name: String },
     PausedProcess { pid: u32, created: u64, name: String, priority: u32 },
+    /// A Windows feature that was off.
+    Feature { name: String },
+    Git { file: String, key: String, prior: Option<String> },
 }
 
 fn yes() -> bool {
@@ -48,6 +51,8 @@ impl Prior {
             Prior::StoppedService { name } => format!("Service {name} -> running"),
             Prior::PausedProcess { pid, name, .. } => format!("{name} (process {pid}) -> normal speed"),
             Prior::Power { guid, .. } => format!("Power plan -> {guid}"),
+            Prior::Feature { name } => format!("Windows feature {name} -> off"),
+            Prior::Git { key, prior, .. } => format!("Git {key} -> {}", prior.as_deref().unwrap_or("not set")),
             Prior::Hibernate => "Hibernation -> on".into(),
             Prior::OneDrive => "OneDrive -> reinstall".into(),
             Prior::Appx { name, .. } => format!("App {name} -> reinstall"),
@@ -129,6 +134,17 @@ impl Session {
             undone: false,
         });
         self.snap.save(&self.dir)
+    }
+
+    /// Drop the newest record, because Windows refused that change and nothing is different.
+    pub fn forget_last(&mut self) {
+        self.snap.entries.pop();
+        // A record that stays by accident only restores what is already there.
+        let _ = if self.snap.entries.is_empty() {
+            fs::remove_file(self.dir.join(format!("{}.json", self.snap.id))).map_err(|e| e.to_string())
+        } else {
+            self.snap.save(&self.dir)
+        };
     }
 }
 

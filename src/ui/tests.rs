@@ -9,6 +9,8 @@ use egui_kittest::{Harness, kittest::NodeT, kittest::Queryable};
 
 use super::*;
 use crate::backup::{Entry, Prior};
+use crate::installer::Listed;
+use crate::prefs::Mode;
 
 fn open(tab: Tab, pretend_elevated: bool) -> Harness<'static, App> {
     let mut env = Env::detect(false, None);
@@ -43,6 +45,16 @@ fn preset(index: usize, name: &str) {
     let mut h = open(Tab::Dashboard, false);
     h.get_all_by_label("Preview").nth(index).unwrap().click();
     wait(&mut h);
+    if h.state().review.is_none() {
+        // Right only when this PC already has the whole preset.
+        let s = h.state();
+        let p = &catalog::PRESETS[index];
+        let done = |id: &&str| !crate::tweaks::find(id).unwrap().applies_to(s.env.build) || matches!(s.state(id), Some(State::Applied | State::Unavailable));
+        assert!(p.tweaks.iter().all(done) && s.apps.is_empty(), "the review did not open");
+        assert!(s.toast.as_ref().is_some_and(|t| t.0.starts_with("Nothing to change")));
+        println!("{name}: already in place");
+        return;
+    }
     assert!(!h.state().review.as_ref().expect("review opens").restore_point, "restore points are opt-in");
     let plan = &h.state().review.as_ref().expect("review opens").plan;
     assert!(plan.iter().all(|p| !p.changes.is_empty() && p.risk < Risk::Extreme));
@@ -65,18 +77,79 @@ fn preset_debloat() {
 }
 
 /// Every page draws at the default and at the smallest window size.
-#[test]
-fn all_pages() {
+fn all_pages(prefix: &str, prefs: Prefs) {
     let mut h = open(Tab::Dashboard, true);
+    h.state_mut().prefs = prefs;
     for size in [[1180.0, 780.0], [900.0, 600.0]] {
         h.set_size(size.into());
         for (tab, name, title, ..) in Tab::ALL {
             h.state_mut().tab = tab;
             wait(&mut h);
-            assert!(h.query_all_by_label(title).count() >= 2, "{title}: sidebar and heading");
-            shot(&mut h, &format!("page-{name}-{}", size[0]));
+            assert!(h.query_all_by_label(&theme::tr(title)).count() >= 2, "{title}: sidebar and heading");
+            shot(&mut h, &format!("{prefix}-{name}-{}", size[0]));
         }
     }
+    use super::{dev::Section as D, installer::View, performance::Section as P};
+    h.set_size([1180.0, 780.0].into());
+    h.state_mut().tab = Tab::Dev;
+    for (s, name) in [(D::Path, "path"), (D::Vars, "vars"), (D::Git, "git"), (D::Ports, "ports")] {
+        h.state_mut().dev.section = s;
+        h.run_steps(5);
+        shot(&mut h, &format!("{prefix}-dev-{name}"));
+    }
+    h.state_mut().tab = Tab::Performance;
+    for (s, name) in [(P::Gpu, "gpu"), (P::Profiles, "power"), (P::Input, "input")] {
+        h.state_mut().perf.section = s;
+        h.run_steps(5);
+        shot(&mut h, &format!("{prefix}-perf-{name}"));
+    }
+    h.state_mut().tab = Tab::Installer;
+    for (v, name) in [(View::Bundles, "sets"), (View::Installed, "installed"), (View::Updates, "updates"), (View::Group("Databases"), "group")] {
+        h.state_mut().pkg_view = v;
+        h.run_steps(5);
+        shot(&mut h, &format!("{prefix}-{name}"));
+    }
+    h.state_mut().tab = Tab::System;
+    h.state_mut().tweaks.insert("mpo");
+    h.state_mut().tweaks.insert("hags");
+    let sel = h.state().selection();
+    h.state_mut().start(Job::Plan(sel));
+    wait(&mut h);
+    shot(&mut h, &format!("{prefix}-review"));
+    for m in super::lang::MISSING.take() {
+        println!("Not translated: {m}");
+    }
+}
+
+/// Every fixed text of the lists has a translation, even if it is the same word.
+#[test]
+fn lists_are_translated() {
+    super::lang::set_romanian(true);
+    let mut all: Vec<&str> = Tab::ALL.iter().flat_map(|t| [t.2, t.4]).chain(Tab::GROUPS.iter().map(|g| g.1)).collect();
+    all.extend(catalog::TWEAKS.iter().flat_map(|t| [t.title, t.desc, t.warning, t.group]));
+    all.extend(catalog::PRESETS.iter().flat_map(|p| [p.name, p.blurb]));
+    all.extend(appx::APPS.iter().flat_map(|a| [a.title, a.note]));
+    all.extend(crate::cleaner::CATEGORIES.iter().flat_map(|c| [c.name, c.note]));
+    all.extend(crate::installer::CATALOG.iter().flat_map(|p| [p.group, p.note]));
+    all.extend(crate::installer::BUNDLES.iter().flat_map(|b| [b.name, b.blurb]));
+    for t in all {
+        theme::tr(t);
+    }
+    let missing = super::lang::MISSING.take();
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
+#[test]
+fn all_pages_dark() {
+    all_pages("page", Prefs { mode: Mode::Dark, ..Default::default() });
+}
+#[test]
+fn all_pages_light() {
+    all_pages("light", Prefs { mode: Mode::Light, accent: 2, ..Default::default() });
+}
+#[test]
+fn all_pages_romanian() {
+    all_pages("ro", Prefs { mode: Mode::Dark, romanian: true, ..Default::default() });
 }
 
 #[test]
@@ -217,6 +290,7 @@ fn msi_needs_consent_and_startup_locks_hold() {
 #[test]
 fn installer_queue_and_custom_ids() {
     let mut h = open(Tab::Installer, true);
+    h.state_mut().installed.clear();
     h.state_mut().pkg_view = super::installer::View::Group("Git & diff");
     h.run_steps(5);
     shot(&mut h, "installer-group");
@@ -339,4 +413,181 @@ fn rollback_asks_first() {
     h.get_by_label("Cancel").click();
     h.run_steps(3);
     assert!(h.state().confirm.is_none() && !h.state().worker.busy);
+}
+
+fn listed(id: &str, name: &str, version: &str, available: Option<&str>) -> (String, Listed) {
+    (id.to_lowercase(), Listed { id: id.into(), name: name.into(), version: version.into(), available: available.map(Into::into) })
+}
+
+/// Made-up installed apps; no button that changes anything is confirmed.
+#[test]
+fn installed_apps_updates_and_sets() {
+    use super::installer::View;
+    let mut h = open(Tab::Installer, true);
+    h.state_mut().installed = [
+        listed("Git.Git", "Git", "2.50.0", Some("2.52.0")),
+        listed("OpenJS.NodeJS.LTS", "Node.js (LTS)", "24.1.0", None),
+        listed("Odd.App", "Odd app", "Unknown", Some("3.0")),
+        listed("Microsoft.AppInstaller", "App Installer", "1.28", None),
+    ]
+    .into();
+    h.state_mut().pkg_view = View::Group("Git & diff");
+    h.run_steps(5);
+    assert!(h.query_by_role_and_label(egui::Role::CheckBox, "Git").is_none(), "installed apps cannot be picked again");
+    assert!(h.query_by_label("2.50.0, update to 2.52.0").is_some());
+    shot(&mut h, "installed-card");
+    h.state_mut().pkg_view = View::Updates;
+    h.run_steps(5);
+    assert!(!h.get_by_label("Update all (1)").accesskit_node().is_disabled(), "unknown versions are left out");
+    shot(&mut h, "updates");
+    h.state_mut().pkg_view = View::Installed;
+    h.run_steps(5);
+    assert!(h.query_by_label("Uninstall App Installer").is_none(), "winget itself is locked");
+    shot(&mut h, "installed");
+    h.get_by_label("Uninstall Git").click();
+    h.run_steps(5);
+    assert!(matches!(&h.state().confirm, Some(Confirm::Run(a)) if a.danger));
+    shot(&mut h, "uninstall");
+    h.get_by_label("Cancel").click();
+    h.run_steps(3);
+    assert!(h.state().confirm.is_none() && !h.state().worker.busy);
+
+    h.state_mut().pkg_view = View::Bundles;
+    h.run_steps(5);
+    shot(&mut h, "bundles");
+    let front = &crate::installer::BUNDLES[0];
+    let left = front.ids.iter().filter(|id| !h.state().is_installed(id)).count();
+    assert!(left < front.ids.len());
+    h.get_all_by_label(&format!("Select {left}")).next().unwrap().click();
+    h.run_steps(5);
+    assert!(h.state().packages.len() == left && h.state().pkg_view == View::Selected);
+    shot(&mut h, "bundle-selected");
+}
+
+#[test]
+fn setup_file_fills_the_selection_only() {
+    use crate::setup_file::Setup;
+    let mut h = open(Tab::Settings, true);
+    h.state_mut().installed = [listed("Git.Git", "Git", "2.52.0", None)].into();
+    h.state_mut().scan.states.insert("game-mode", State::Off);
+    h.run_steps(3);
+    h.get_by_label("Save setup").click();
+    h.run_steps(5);
+    let c = super::settings::SaveChoice { selected: true, installed: true, settings: true };
+    let made = h.state().build_setup(&c);
+    assert_eq!(made.packages, ["Git.Git"]);
+    shot(&mut h, "setup-save");
+    h.get_by_label("Cancel").click();
+    h.run_steps(3);
+    let file = Setup { packages: vec!["git.git".into(), "GoLang.Go".into(), "Some.Other".into()], settings: vec!["game-mode".into()], ..Default::default() };
+    h.state_mut().setup.load = Some((file, 1));
+    h.run_steps(5);
+    shot(&mut h, "setup-load");
+    h.get_by_label("Add to selection").click();
+    h.run_steps(5);
+    let s = h.state();
+    assert_eq!(s.packages, ["GoLang.Go".to_owned(), "Some.Other".to_owned()].into());
+    assert!(s.tweaks.contains("game-mode") && s.custom == ["Some.Other"] && !s.worker.busy);
+}
+
+/// Real data for reading; edits stay in memory.
+#[test]
+fn dev_sections() {
+    use super::dev::Section;
+    use crate::devenv::Var;
+    use crate::reg::Root;
+    let mut h = open(Tab::Dev, true);
+    wait(&mut h);
+    shot(&mut h, "dev-features");
+    let info = h.state_mut().dev.info.as_mut().expect("developer scan");
+    info.user_path = vec![r"C:\Windows".into(), r"C:\No\Such\Folder".into(), r"c:\windows\".into()];
+    info.machine_path = vec![r"C:\Windows\System32".into()];
+    info.vars = vec![
+        Var { root: Root::User, name: "JAVA_HOME".into(), value: r"C:\Java".into(), lock: None },
+        Var { root: Root::User, name: "MY_API_KEY".into(), value: "sk-very-secret".into(), lock: Some("Looks like a password or key") },
+    ];
+    h.state_mut().dev.section = Section::Path;
+    h.run_steps(5);
+    shot(&mut h, "dev-path");
+    h.get_by_label("Remove 2 unneeded").click();
+    h.run_steps(5);
+    assert_eq!(h.state().dev.user_path.as_deref(), Some(&[r"C:\Windows".to_owned()][..]));
+    assert!(!h.get_by_label("Save PATH").accesskit_node().is_disabled());
+    shot(&mut h, "dev-path-edited");
+    h.get_by_label("Discard edits").click();
+    h.run_steps(5);
+    assert!(h.state().dev.user_path.is_none());
+    h.state_mut().dev.section = Section::Vars;
+    h.run_steps(5);
+    assert!(h.query_by_label_contains("very-secret").is_none() && h.query_by_label("Edit MY_API_KEY").is_none());
+    shot(&mut h, "dev-vars");
+    h.get_by_label("Delete JAVA_HOME").click();
+    h.run_steps(5);
+    assert!(matches!(h.state().confirm, Some(Confirm::Run(_))));
+    h.get_by_label("Cancel").click();
+    h.state_mut().dev.section = Section::Git;
+    h.run_steps(5);
+    shot(&mut h, "dev-git");
+    h.state_mut().dev.section = Section::Ports;
+    h.state_mut().dev.show_system = true;
+    h.run_steps(5);
+    let ports = &h.state().dev.info.as_ref().unwrap().ports;
+    let locked = ports.iter().filter(|p| p.lock.is_some()).count();
+    assert!(ports.iter().any(|p| p.port == 135 && p.lock.is_some()), "RPC is part of Windows");
+    assert_eq!(h.query_all_by_label("Locked").count(), locked);
+    shot(&mut h, "dev-ports");
+}
+
+#[test]
+fn settings_that_did_not_stay() {
+    let mut h = open(Tab::Dashboard, true);
+    let sid = h.state().env.sid.clone();
+    let title = crate::tweaks::find("game-mode").unwrap().title;
+    let entry = |undone| Entry {
+        tweak: "game-mode".into(),
+        title: title.into(),
+        prior: Prior::Service { name: "x".into(), start: "auto".into(), running: true },
+        undone,
+    };
+    let snap = |id: &str, undone| Snapshot {
+        id: id.into(), created: "2026-01-31 12:00:00".into(), os: "older Windows".into(), user: "PC\\User".into(), sid: sid.clone(), restore_point: None, entries: vec![entry(undone)],
+    };
+    h.state_mut().snapshots = vec![snap("a", true)];
+    h.state_mut().scan.states.insert("game-mode", State::Off);
+    assert!(h.state().resets().is_empty(), "undone on purpose");
+    h.state_mut().snapshots = vec![snap("a", false)];
+    h.run_steps(5);
+    assert_eq!(h.state().resets().len(), 1);
+    shot(&mut h, "resets");
+    h.get_by_label("Ignore").click();
+    h.run_steps(5);
+    assert!(h.state().resets().is_empty());
+    h.state_mut().prefs.ignored.clear();
+    h.state_mut().scan.states.insert("game-mode", State::Applied);
+    assert!(h.state().resets().is_empty());
+}
+
+#[test]
+fn node_modules_need_consent() {
+    use crate::cleaner::Module;
+    let mut h = open(Tab::Storage, true);
+    let old = std::time::SystemTime::now() - Duration::from_secs(200 * 24 * 3600);
+    let module = |p: &str, used| Module { path: PathBuf::from(p).join("node_modules"), project: p.into(), size: 400 << 20, used: Some(used) };
+    h.state_mut().storage.scanned_large = true;
+    h.state_mut().storage.modules = vec![module(r"D:\old-shop", old), module(r"D:\current", std::time::SystemTime::now())];
+    h.run_steps(5);
+    h.get_by_label("Select unused for 90 days (1)").scroll_to_me();
+    h.run_steps(20);
+    h.get_by_label("Select unused for 90 days (1)").click();
+    h.run_steps(5);
+    shot(&mut h, "modules");
+    h.get_by_label("Delete selected folders...").scroll_to_me();
+    h.run_steps(20);
+    h.get_by_label("Delete selected folders...").click();
+    h.run_steps(5);
+    let r = h.state().storage.review.as_ref().unwrap();
+    assert_eq!(r.req.modules, [PathBuf::from(r"D:\old-shop\node_modules")]);
+    assert!(r.req.permanent && r.req.files.is_empty());
+    assert!(h.get_by_label("Delete now").accesskit_node().is_disabled(), "needs the tick first");
+    shot(&mut h, "modules-confirm");
 }

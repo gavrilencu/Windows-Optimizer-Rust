@@ -1,8 +1,8 @@
 //! The static list of tweaks. Every entry is data: the engine in `mod.rs` knows how to
 //! preview, apply, detect and undo each kind of operation.
 
-use super::Op::{self, HibernateOff, NagleOff, NicPowerOff, NicValue, OneDrive, Power, Task, WindowedOpt};
-use super::Page::{Debloat, Network, System};
+use super::Op::{self, Feature, HibernateOff, NagleOff, NicPowerOff, NicValue, OneDrive, Power, Task, WindowedOpt};
+use super::Page::{Debloat, Dev, Network, System};
 use super::Risk::{Extreme, Moderate, Safe};
 use super::{Plan, Start, Tweak, t};
 use crate::reg::Root;
@@ -36,6 +36,8 @@ const DESK: &str = "Desktop & background activity";
 const SEC: &str = "Security trade-offs";
 const TCP: &str = "TCP & traffic";
 const NIC: &str = "Network adapter";
+const FEAT: &str = "Windows features";
+const CODE: &str = "Settings for developers";
 
 pub static TWEAKS: &[Tweak] = &[
     // ---------------------------------------------------------------- Debloat
@@ -225,6 +227,31 @@ pub static TWEAKS: &[Tweak] = &[
       "Disables remote registry access and unsolicited remote help. Remote Desktop is not touched.",
       Safe, &[off("RemoteRegistry"),
               lm(r"SYSTEM\CurrentControlSet\Control\Remote Assistance", "fAllowToGetHelp", 0)]),
+
+    // ------------------------------------------------------------ Dev setup
+    t("wsl", Dev, FEAT, "WSL 2: Linux inside Windows",
+      "Runs Ubuntu, Debian and other Linux systems next to Windows. Docker Desktop uses it too. After the restart, install a distribution from Dev & App Installer.",
+      Safe, &[Feature("Microsoft-Windows-Subsystem-Linux"), Feature("VirtualMachinePlatform")]).builds(19041, u32::MAX).reboot(),
+    t("hyper-v", Dev, FEAT, "Hyper-V virtual machines",
+      "Microsoft's own virtual machine manager. Not in the Home edition.",
+      Moderate, &[Feature("Microsoft-Hyper-V-All")]).reboot()
+      .warn("VirtualBox and VMware run slower while it is on, and a few games with anti-cheat refuse to start."),
+    t("sandbox", Dev, FEAT, "Windows Sandbox",
+      "A clean, disposable Windows for trying unknown programs. Everything in it is deleted when you close it. Not in the Home edition.",
+      Safe, &[Feature("Containers-DisposableClientVM")]).reboot(),
+    t("hypervisor-platform", Dev, FEAT, "Windows Hypervisor Platform",
+      "Lets the Android emulator, QEMU and VirtualBox use hardware acceleration together with WSL and Hyper-V.",
+      Safe, &[Feature("HypervisorPlatform")]).reboot(),
+    t("dev-mode", Dev, CODE, "Developer Mode",
+      "Lets you create symbolic links without administrator rights and run apps you are building without a store licence.",
+      Moderate, &[lm(r"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock", "AllowDevelopmentWithoutDevLicense", 1)])
+      .warn("Apps from outside the Store can then be installed without the usual signature checks."),
+    t("long-paths", Dev, CODE, "Paths longer than 260 characters",
+      "Avoids 'path too long' errors in deep folders such as node_modules. Works in programs that support it; Git has its own switch.",
+      Safe, &[lm(r"SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", 1)]).reboot(),
+    t("file-ext", Dev, CODE, "Show file extensions",
+      "File Explorer shows .txt, .js or .exe after each name. Open a new Explorer window or press F5 to see it.",
+      Safe, &[cu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", 0)]),
 ];
 
 pub struct Preset {

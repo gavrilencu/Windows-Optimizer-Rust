@@ -1,13 +1,98 @@
-use eframe::egui::{self, Align, Color32, Layout, RichText, Sense, Ui};
+use eframe::egui::{self, Align, Layout, Sense, Ui};
 
-use super::theme::{self, ACCENT, AMBER, GREEN, Icon, MUTED, RED, bold, button, display, muted, notice, para, section};
+use super::theme::{self, rich, Icon, bold, button, display, muted, notice, para, section, pal};
 use super::{App, Confirm, Tab, page};
 use crate::tweaks::{Risk, State, appx, catalog, find};
 use crate::worker::Job;
 
 const GB: f64 = 1_073_741_824.0;
 
+/// Something WinForge changed that is no longer in place.
+pub(super) enum Reset {
+    Setting(&'static crate::tweaks::Tweak),
+    App(&'static appx::AppxApp),
+}
+
 impl App {
+    /// Changes that were applied, never undone, and are gone now. Windows updates do this, and so
+    /// does changing the setting by hand. The key also names the run, so applying a setting again
+    /// ends an earlier "ignore".
+    pub(super) fn resets(&self) -> Vec<(String, Reset)> {
+        let mut seen = std::collections::HashSet::new();
+        let mut out = Vec::new();
+        // Newest run first; only the latest word on each setting counts.
+        for s in self.snapshots.iter().filter(|s| s.sid == self.env.sid) {
+            for e in s.entries.iter().rev().filter(|e| !e.undone) {
+                // Power plans replace each other.
+                let slot = if matches!(e.prior, crate::backup::Prior::Power { .. }) { "power" } else { e.tweak.as_str() };
+                if !seen.insert(slot) {
+                    continue;
+                }
+                let key = format!("{}@{}", e.tweak, s.id);
+                if self.prefs.ignored.contains(&key) {
+                    continue;
+                }
+                if let Some(name) = e.tweak.strip_prefix("app:") {
+                    let back = appx::APPS.iter().find(|a| a.name == name && self.scan.appx.contains_key(a.name));
+                    out.extend(back.map(|a| (key, Reset::App(a))));
+                } else if let Some(t) = find(&e.tweak).filter(|t| t.title == e.title)
+                    && matches!(self.state(t.id), Some(State::Off | State::Partial))
+                {
+                    out.push((key, Reset::Setting(t)));
+                }
+            }
+        }
+        out
+    }
+
+    fn reset_card(&mut self, ui: &mut Ui) {
+        if !self.scanned || self.pending(crate::performance::SESSION) > 0 {
+            return;
+        }
+        let list = self.resets();
+        if list.is_empty() {
+            return;
+        }
+        section(ui, "Settings that did not stay");
+        let updated = self.snapshots.iter().filter(|s| s.sid == self.env.sid).map(|s| &s.os).next().filter(|os| **os != self.env.os).cloned();
+        let ready = !self.worker.busy;
+        theme::list(ui, |ui| {
+            theme::row_filled(ui, Icon::ArrowClockwise, pal().amber, 330.0, |ui| {
+                ui.label(bold(match list.len() {
+                    1 => "1 change is no longer active".to_owned(),
+                    n => format!("{n} changes are no longer active"),
+                }, 14.0));
+                para(ui, muted(match &updated {
+                    Some(_) => "Windows was updated since your last run, and updates can switch settings back.",
+                    None => "A Windows update, another program or a change by hand switched them back.",
+                }));
+                let names: Vec<_> = list.iter().map(|(_, r)| match r {
+                    Reset::Setting(t) => theme::tr(t.title).into_owned(),
+                    Reset::App(a) => a.title.to_owned(),
+                }).collect();
+                para(ui, egui::RichText::new(names.join(", ")).size(12.5));
+            }, |ui| {
+                if button(ui, Icon::Eye, "Review and reapply", true, ready).clicked() {
+                    self.clear_selection();
+                    for (_, r) in &list {
+                        match r {
+                            Reset::Setting(t) => self.tweaks.insert(t.id),
+                            Reset::App(a) => self.apps.insert(a.name),
+                        };
+                    }
+                    let sel = self.selection();
+                    self.start(Job::Plan(sel));
+                }
+                if theme::button_as(ui, Icon::Dismiss, "Ignore", theme::Look::Quiet, true).clicked() {
+                    self.prefs.ignored.extend(list.iter().map(|(k, _)| k.clone()));
+                    if let Err(e) = self.prefs.save(&self.env) {
+                        self.note(e, pal().red);
+                    }
+                }
+            });
+        });
+    }
+
     fn load_preset(&mut self, p: &catalog::Preset) {
         self.clear_selection();
         for id in p.tweaks {
@@ -35,10 +120,10 @@ impl App {
         let all = catalog::TWEAKS.len();
         let wait = |v: String| if self.scanned { v } else { "...".into() };
         let items = [
-            (Icon::Options, "Active tweaks", wait(active.to_string()), format!("of {all}"), Some((active as f32 / all as f32, ACCENT)), Tab::System),
+            (Icon::Options, "Active tweaks", wait(active.to_string()), format!("of {all}"), Some((active as f32 / all as f32, pal().accent)), Tab::System),
             (Icon::Apps, "Removable apps", wait(apps.to_string()), "installed".into(), None, Tab::Debloat),
             (Icon::HardDrive, "Free space", format!("{free:.0} GB"), format!("of {total:.0} GB"),
-             Some((used, if used > 0.9 { RED } else if used > 0.8 { AMBER } else { ACCENT })), Tab::Storage),
+             Some((used, if used > 0.9 { pal().red } else if used > 0.8 { pal().amber } else { pal().accent })), Tab::Storage),
             (Icon::History, "Changes you can undo", undo.to_string(), String::new(), None, Tab::Logs),
         ];
         let columns = if ui.available_width() < 780.0 { 2 } else { 4 };
@@ -48,16 +133,16 @@ impl App {
             let r = ui.interact(rect, ui.scope_id().with(("kpi", i)), Sense::click());
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{label}: {value} {unit}")));
             if r.hovered() || r.has_focus() {
-                ui.painter().rect_stroke(rect, egui::CornerRadius::same(8), egui::Stroke::new(1.0, Color32::from_rgb(86, 93, 107)), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(rect, egui::CornerRadius::same(8), egui::Stroke::new(1.0, pal().edge_hot), egui::StrokeKind::Inside);
             }
             ui.horizontal(|ui| {
-                ui.add(egui::Label::new(theme::icon(*ic, 17.0, MUTED)).selectable(false));
-                ui.add(egui::Label::new(RichText::new(*label).size(13.0).color(MUTED)).selectable(false).truncate());
+                ui.add(egui::Label::new(theme::icon(*ic, 17.0, pal().muted)).selectable(false));
+                ui.add(egui::Label::new(rich(*label).size(13.0).color(pal().muted)).selectable(false).truncate());
             });
             ui.add_space(2.0);
             ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 36.0), Layout::left_to_right(Align::BOTTOM), |ui| {
                 ui.add(egui::Label::new(display(value.as_str(), 27.0)).selectable(false));
-                ui.add(egui::Label::new(RichText::new(unit.as_str()).size(13.0).color(MUTED)).selectable(false));
+                ui.add(egui::Label::new(rich(unit.as_str()).size(13.0).color(pal().muted)).selectable(false));
             });
             if let Some((p, c)) = part {
                 ui.add_space(4.0);
@@ -76,17 +161,19 @@ impl App {
         page(ui, "dashboard", |ui| {
             let env = self.env.clone();
             if let Some(d) = &env.domain {
-                notice(ui, Icon::Info, AMBER, &format!("This PC belongs to the domain {d}. Company policy may block or revert changes; check with IT before you continue."));
+                notice(ui, Icon::Info, pal().amber, &format!("This PC belongs to the domain {d}. Company policy may block or revert changes; check with IT before you continue."));
                 ui.add_space(6.0);
             }
             self.overview(ui);
+
+            self.reset_card(ui);
 
             section(ui, "Start with a preset");
             ui.label(muted("A preset only fills in the selection. You see every change before anything happens."));
             ui.add_space(4.0);
             let ready = self.scanned && !self.worker.busy;
             let mut chosen = None;
-            let looks = [(Icon::ShieldCheckmark, GREEN, "Low risk"), (Icon::Flash, AMBER, "Uses more power"), (Icon::Broom, RED, "Removes apps")];
+            let looks = [(Icon::ShieldCheckmark, pal().green, "Low risk"), (Icon::Flash, pal().amber, "Uses more power"), (Icon::Broom, pal().red, "Removes apps")];
             theme::cells(ui, 3, catalog::PRESETS.len(), 186.0, |i, ui, rect| {
                 let (p, (ic, color, tag)) = (&catalog::PRESETS[i], looks[i]);
                 ui.horizontal(|ui| {
@@ -95,7 +182,7 @@ impl App {
                     ui.add(egui::Label::new(bold(p.name, 15.0)).truncate());
                 });
                 ui.add_space(2.0);
-                para(ui, RichText::new(p.blurb).size(13.0).color(MUTED));
+                para(ui, rich(p.blurb).size(13.0).color(pal().muted));
                 let foot = egui::Rect::from_min_max(egui::pos2(rect.left() + 16.0, rect.bottom() - 50.0), rect.max - egui::vec2(14.0, 14.0));
                 let mut f = ui.new_child(egui::UiBuilder::new().max_rect(foot).layout(Layout::right_to_left(Align::Center)));
                 if button(&mut f, Icon::Eye, "Preview", i == 0, ready).clicked() {
@@ -116,9 +203,9 @@ impl App {
                 theme::row(ui, ic, 0.0, |ui| {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(egui::vec2(130.0, 18.0), Sense::hover());
-                        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(13.5), MUTED);
+                        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, theme::tr(label), egui::FontId::proportional(13.5), pal().muted);
                         ui.vertical(|ui| {
-                            para(ui, RichText::new(value));
+                            para(ui, rich(value));
                             if !extra.is_empty() {
                                 para(ui, muted(extra));
                             }

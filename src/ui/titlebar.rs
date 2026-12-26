@@ -4,7 +4,7 @@ use eframe::egui::{
     self, Color32, CursorIcon, Id, Order, PointerButton, Rect, ResizeDirection, Sense, Stroke, StrokeKind, Ui, ViewportCommand, pos2, vec2,
 };
 
-use super::theme::{MUTED, RAISED, TEXT};
+use super::theme::{pal, tr};
 
 pub const HEIGHT: f32 = 34.0;
 const BUTTON: f32 = 46.0;
@@ -23,11 +23,11 @@ pub fn show(ctx: &egui::Context) {
             ctx.send_viewport_cmd(ViewportCommand::StartDrag);
         }
         let at = |n: f32| Rect::from_min_size(pos2(win.right() - BUTTON * n, win.top()), vec2(BUTTON, HEIGHT));
-        if button(ui, at(3.0), "Minimize window", RAISED, |p, c, s| { p.hline(c.x - 5.0..=c.x + 5.0, c.y, s); }) {
+        if button(ui, at(3.0), "Minimize window", pal().raised, |p, c, s| { p.hline(c.x - 5.0..=c.x + 5.0, c.y, s); }) {
             ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
         }
         let name = if maximized { "Restore window" } else { "Maximize window" };
-        if button(ui, at(2.0), name, RAISED, |p, c, s| {
+        if button(ui, at(2.0), name, pal().raised, |p, c, s| {
             if maximized {
                 p.rect_stroke(Rect::from_center_size(c + vec2(-1.0, 1.0), vec2(8.0, 8.0)), 1.0, s, StrokeKind::Middle);
                 p.line(vec![c + vec2(-2.5, -5.0), c + vec2(5.0, -5.0), c + vec2(5.0, 2.5)], s);
@@ -54,13 +54,13 @@ pub fn show(ctx: &egui::Context) {
 
 fn button(ui: &mut Ui, rect: Rect, name: &str, hot: Color32, draw: impl FnOnce(&egui::Painter, egui::Pos2, Stroke)) -> bool {
     let r = ui.interact(rect, Id::unique(("window-button", hot, rect.left() as i32, name)), Sense::click());
-    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr(name)));
     let on = r.hovered() || r.has_focus();
     if on {
         ui.painter().rect_filled(rect, 0.0, if r.is_pointer_button_down_on() { hot.gamma_multiply(0.8) } else { hot });
     }
     let c = rect.center();
-    draw(ui.painter(), pos2(c.x.floor() + 0.5, c.y.floor() + 0.5), Stroke::new(1.0, if on { TEXT } else { MUTED }));
+    draw(ui.painter(), pos2(c.x.floor() + 0.5, c.y.floor() + 0.5), Stroke::new(1.0, if on && hot == CLOSE_RED { Color32::WHITE } else if on { pal().text } else { pal().muted }));
     r.clicked()
 }
 

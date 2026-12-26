@@ -1,0 +1,32 @@
+# Builds WinForge and publishes it when a version tag such as v1.5.0 is pushed.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches Cargo.toml
+        shell: bash
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" <(tr -d '\r' < Cargo.toml)
+      - name: Build
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          cargo build --release --locked
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          cp target/release/winforge.exe out/WinForge.exe
+          (cd out && sha256sum WinForge.exe | tee WinForge.exe.sha256)
+          gh release create "$GITHUB_REF_NAME" out/WinForge.exe out/WinForge.exe.sha256 \
+            --verify-tag --title "WinForge ${GITHUB_REF_NAME#v}" --notes-file RELEASE_NOTES.md

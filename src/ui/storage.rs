@@ -4,12 +4,12 @@ use std::collections::{HashMap, HashSet};
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 
-use eframe::egui::{self, RichText, Sense, Ui};
+use eframe::egui::{self, Sense, Ui};
 use egui_extras::{Column, TableBuilder};
 
-use super::theme::{self, ACCENT, AMBER, GREEN, Icon, Look, MUTED, RED, bold, button, button_as, display, icon, muted, notice, para, section, status, toggle};
+use super::theme::{self, rich, Tip, Icon, Look, bold, button, button_as, display, icon, muted, notice, para, section, status, toggle, pal};
 use super::{App, page};
-use crate::cleaner::{self, CATEGORIES, CacheInfo, Class, CleanReport, CleanRequest, Kind, LargeFile, Live, MB, ScanRequest, human};
+use crate::cleaner::{self, CATEGORIES, CacheInfo, Class, CleanReport, CleanRequest, Kind, LargeFile, Live, MB, Module, ScanRequest, human};
 use crate::sysinfo;
 use crate::worker::Job;
 
@@ -31,6 +31,8 @@ pub(super) struct Review {
 }
 
 pub(super) struct Storage {
+    pub modules: Vec<Module>,
+    pub picked_modules: HashSet<PathBuf>,
     pub caches: HashMap<&'static str, CacheInfo>,
     pub picked: HashSet<&'static str>,
     pub large: Vec<LargeFile>,
@@ -54,6 +56,8 @@ pub(super) struct Storage {
 impl Default for Storage {
     fn default() -> Self {
         Self {
+            modules: Vec::new(),
+            picked_modules: HashSet::new(),
             caches: HashMap::new(),
             picked: CATEGORIES.iter().filter(|c| c.recommended).map(|c| c.id).collect(),
             large: Vec::new(),
@@ -82,6 +86,8 @@ impl Storage {
         self.caches = r.caches.into_iter().collect();
         if let Some(l) = r.large {
             self.large = l;
+            self.modules = r.modules.unwrap_or_default();
+            self.picked_modules.clear();
             self.scanned_large = true;
             self.partial = r.cancelled;
             self.unreadable = r.unreadable;
@@ -93,6 +99,8 @@ impl Storage {
     pub fn set_cleaned(&mut self, r: CleanReport) {
         self.large.retain(|f| !r.removed.contains(&f.path));
         self.files.retain(|p| !r.removed.contains(p));
+        self.modules.retain(|m| !r.removed.contains(&m.path));
+        self.picked_modules.retain(|p| !r.removed.contains(p));
         self.cleaning.clear();
         self.last = Some(r);
     }
@@ -141,6 +149,8 @@ fn cache_icon(id: &str) -> Icon {
         "prefetch" => Icon::Rocket,
         "recycle" => Icon::Recycle,
         "winold" => Icon::History,
+        "docker" | "npm" | "yarn" | "pnpm" | "nuget" | "composer" | "cargo" => Icon::Box,
+        "pip" | "go" | "gradle" => Icon::Braces,
         _ => Icon::Broom,
     }
 }
@@ -158,6 +168,7 @@ impl App {
             ui.add_space(6.0);
             self.scan_controls(ui);
             self.cache_card(ui);
+            self.module_card(ui);
             self.large_card(ui);
         });
     }
@@ -165,7 +176,7 @@ impl App {
     fn disk_card(&mut self, ui: &mut Ui) {
         let (free, total) = self.disk;
         let used = 1.0 - free as f32 / total.max(1) as f32;
-        let color = if used > 0.9 { RED } else if used > 0.8 { AMBER } else { ACCENT };
+        let color = if used > 0.9 { pal().red } else if used > 0.8 { pal().amber } else { pal().accent };
         theme::panel(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(display(human(free), 27.0));
@@ -181,9 +192,9 @@ impl App {
             if let Some(l) = &self.storage.last {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    status(ui, &format!("Before: {} free", human(l.free_before)), MUTED);
+                    status(ui, &format!("Before: {} free", human(l.free_before)), pal().muted);
                     ui.add_space(8.0);
-                    status(ui, &format!("After: {} free", human(l.free_after)), GREEN);
+                    status(ui, &format!("After: {} free", human(l.free_after)), pal().green);
                 });
                 let mut t = format!("Last cleanup: {} files deleted, {} freed, {} skipped", l.deleted, human(l.freed), l.skipped);
                 if l.recycled > 0 {
@@ -194,13 +205,13 @@ impl App {
             if let Some(l) = &self.storage.live {
                 let found = if self.storage.partial && !self.storage.scanning { " (stopped early)" } else { "" };
                 ui.add_space(2.0);
-                ui.label(RichText::new(format!(
+                ui.label(rich(format!(
                     "Scanned {} files. Found {} large files and {} of caches{found}",
                     l.files, l.large, human(l.reclaimable)
                 )).size(13.0));
             }
             if !self.storage.cleaning.is_empty() {
-                ui.label(self.storage.cleaning.as_str());
+                ui.label(rich(&self.storage.cleaning));
             }
         });
     }
@@ -234,10 +245,10 @@ impl App {
                 ui.add(egui::DragValue::new(&mut s.threshold_mb).range(10..=1_000_000).suffix(" MB"));
             }
         });
-        egui::CollapsingHeader::new(format!("Excluded folders ({})", self.storage.exclude.len())).id_salt("exclude").show(ui, |ui| {
+        egui::CollapsingHeader::new(rich(format!("Excluded folders ({})", self.storage.exclude.len()))).id_salt("exclude").show(ui, |ui| {
             ui.horizontal(|ui| {
                 let hint = r"Full path, e.g. C:\Games";
-                let r = ui.add(egui::TextEdit::singleline(&mut self.storage.exclude_input).hint_text(hint).desired_width(320.0));
+                let r = ui.add(egui::TextEdit::singleline(&mut self.storage.exclude_input).hint_text(theme::tr(hint)).desired_width(320.0));
                 let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 if button(ui, Icon::Add, "Exclude", false, true).clicked() || enter {
                     let p = PathBuf::from(self.storage.exclude_input.trim().trim_matches('"'));
@@ -247,7 +258,7 @@ impl App {
                         }
                         self.storage.exclude_input.clear();
                     } else {
-                        self.note("That folder does not exist. Enter its full path", AMBER);
+                        self.note("That folder does not exist. Enter its full path", pal().amber);
                     }
                 }
             });
@@ -268,9 +279,22 @@ impl App {
 
     fn cache_card(&mut self, ui: &mut Ui) {
         section(ui, "Caches & junk");
-        let scanned = !self.storage.caches.is_empty();
+        self.cache_rows(ui, false);
+        section(ui, "Developer caches");
+        self.cache_rows(ui, true);
+        ui.add_space(4.0);
+        self.clean_row(ui);
+    }
+
+    fn cache_rows(&mut self, ui: &mut Ui, dev: bool) {
+        // Tools that are not on this PC only add noise.
+        let shown: Vec<_> = CATEGORIES.iter().filter(|c| c.dev == dev && (!dev || self.storage.caches.get(c.id).is_none_or(|i| i.files > 0 || i.denied))).collect();
+        if shown.is_empty() {
+            theme::panel(ui, |ui| ui.label(muted("No developer caches on this PC.")));
+            return;
+        }
         theme::list(ui, |ui| {
-            for c in CATEGORIES {
+            for c in shown {
                 let info = self.storage.caches.get(c.id).copied();
                 let old = c.kind == Kind::WindowsOld;
                 if old && info.is_none_or(|i| i.files == 0 && !i.denied) {
@@ -285,7 +309,7 @@ impl App {
                         if button(ui, Icon::Broom, "Open Windows cleanup", false, true).clicked()
                             && let Err(e) = std::process::Command::new(crate::exec::sys32("cleanmgr.exe")).spawn()
                         {
-                            self.note(format!("Cannot open Disk Cleanup: {e}. Use Settings > System > Storage"), RED);
+                            self.note(format!("Cannot open Disk Cleanup: {e}. Use Settings > System > Storage"), pal().red);
                         }
                     } else {
                         let mut on = self.storage.picked.contains(c.id);
@@ -296,13 +320,17 @@ impl App {
                     }
                     match info {
                         None => { ui.label(muted("Not scanned")); }
+                        Some(i) if i.denied && c.kind == Kind::Docker => { ui.label(muted("Not running")); }
                         Some(i) if i.denied && i.bytes == 0 => { ui.label(muted(if self.env.elevated { "Size unknown" } else { "Needs administrator" })); }
                         Some(i) => { ui.label(if i.bytes == 0 { muted("Empty") } else { bold(human(i.bytes), 14.0) }); }
                     }
                 });
             }
         });
-        ui.add_space(4.0);
+    }
+
+    fn clean_row(&mut self, ui: &mut Ui) {
+        let scanned = !self.storage.caches.is_empty();
         let (bytes, files) = self.storage.cache_totals();
         ui.horizontal(|ui| {
             let elevated = self.env.elevated;
@@ -317,7 +345,67 @@ impl App {
                     accepted: false,
                 });
             }
-            ui.label(if scanned { RichText::new(format!("{} in {files} files", human(bytes))) } else { muted("Scan the drive first to see sizes") });
+            ui.label(if scanned { rich(format!("{} in {files} files", human(bytes))) } else { muted("Scan the drive first to see sizes") });
+        });
+    }
+
+    fn module_card(&mut self, ui: &mut Ui) {
+        if !self.storage.scanned_large {
+            return;
+        }
+        section(ui, "node_modules folders");
+        if self.storage.modules.is_empty() {
+            theme::panel(ui, |ui| ui.label(muted("No project with node_modules was found.")));
+            return;
+        }
+        const OLD: std::time::Duration = std::time::Duration::from_secs(90 * 24 * 3600);
+        let old = |m: &Module| m.used.and_then(|t| t.elapsed().ok()).is_some_and(|a| a > OLD);
+        para(ui, muted("Downloaded packages of your projects. Delete them for projects you do not work on now; npm install brings them back. The project itself is not touched."));
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let n = self.storage.modules.iter().filter(|m| old(m)).count();
+            if button(ui, Icon::Clock, &format!("Select unused for 90 days ({n})"), false, n > 0).clicked() {
+                self.storage.picked_modules = self.storage.modules.iter().filter(|m| old(m)).map(|m| m.path.clone()).collect();
+            }
+            if !self.storage.picked_modules.is_empty() && button_as(ui, Icon::Dismiss, "Select none", Look::Quiet, true).clicked() {
+                self.storage.picked_modules.clear();
+            }
+        });
+        ui.add_space(4.0);
+        theme::list(ui, |ui| {
+            let s = &mut self.storage;
+            for m in s.modules.iter().take(100) {
+                theme::row(ui, Icon::Folder, 150.0, |ui| {
+                    ui.add(egui::Label::new(theme::name(&m.project, 13.5)).truncate());
+                    if let Some(t) = m.used {
+                        ui.label(muted(format!("Project last changed {}", sysinfo::format_time(t))));
+                    }
+                }, |ui| {
+                    let mut on = s.picked_modules.contains(&m.path);
+                    if toggle(ui, &mut on, &m.project).changed() {
+                        if on { s.picked_modules.insert(m.path.clone()); } else { s.picked_modules.remove(&m.path); }
+                    }
+                    ui.add_space(4.0);
+                    ui.label(bold(human(m.size), 14.0));
+                });
+            }
+        });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let picked: Vec<_> = self.storage.modules.iter().filter(|m| self.storage.picked_modules.contains(&m.path)).collect();
+            let bytes = picked.iter().map(|m| m.size).sum();
+            let n = picked.len();
+            let modules = picked.iter().map(|m| m.path.clone()).collect();
+            if button_as(ui, Icon::Delete, "Delete selected folders...", if n > 0 { Look::Danger } else { Look::Plain }, n > 0 && !self.worker.busy).clicked() {
+                self.storage.review = Some(Review {
+                    req: CleanRequest { modules, permanent: true, ..Default::default() },
+                    bytes,
+                    count: n as u64,
+                    room: 0,
+                    accepted: false,
+                });
+            }
+            ui.label(rich(format!("{n} selected, {}", human(bytes))));
         });
     }
 
@@ -334,16 +422,16 @@ impl App {
                 return;
             }
             ui.horizontal(|ui| {
-                if button(ui, Icon::Checkmark, "Select all", false, true).on_hover_text("Everything except locked files").clicked() {
+                if button(ui, Icon::Checkmark, "Select all", false, true).tip("Everything except locked files").clicked() {
                     let open = self.storage.large.iter().filter(|f| f.class != Class::Protected);
                     self.storage.files = open.map(|f| f.path.clone()).collect();
                 }
                 if button_as(ui, Icon::Dismiss, "Deselect all", Look::Quiet, true).clicked() {
                     self.storage.files.clear();
                 }
-                let mode_color = if self.storage.permanent { RED } else { theme::TEXT };
-                ui.checkbox(&mut self.storage.permanent, RichText::new("Delete permanently (Shift+Delete)").color(mode_color))
-                    .on_hover_text("Off: files go to the Recycle Bin and can be restored");
+                let mode_color = if self.storage.permanent { pal().red } else { theme::pal().text };
+                ui.checkbox(&mut self.storage.permanent, rich("Delete permanently (Shift+Delete)").color(mode_color))
+                    .tip("Off: files go to the Recycle Bin and can be restored");
             });
             if self.storage.unreadable > 0 {
                 ui.label(muted(format!("{} folders could not be read.", self.storage.unreadable)));
@@ -364,7 +452,7 @@ impl App {
                         accepted: false,
                     });
                 }
-                ui.label(format!("{n} selected, {}", human(self.storage.file_bytes())));
+                ui.label(rich(format!("{n} selected, {}", human(self.storage.file_bytes()))));
             });
         });
     }
@@ -394,9 +482,9 @@ impl App {
                     for (by, label) in [(Sort::Name, "File name"), (Sort::Path, "Full path"), (Sort::Size, "Size"), (Sort::Modified, "Last modified"), (Sort::Class, "Category")] {
                         h.col(|ui| {
                             let active = sort.0 == by;
-                            let r = ui.add(egui::Label::new(bold(label, 13.0).color(if active { ACCENT } else { MUTED })).selectable(false).sense(Sense::click()));
+                            let r = ui.add(egui::Label::new(bold(label, 13.0).color(if active { pal().accent } else { pal().muted })).selectable(false).sense(Sense::click()));
                             if active {
-                                ui.label(icon(if sort.1 { Icon::ChevronDown } else { Icon::ChevronUp }, 13.0, ACCENT));
+                                ui.label(icon(if sort.1 { Icon::ChevronDown } else { Icon::ChevronUp }, 13.0, pal().accent));
                             }
                             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                 // Sizes and dates start with the largest and newest.
@@ -412,7 +500,7 @@ impl App {
                         row.col(|ui| {
                             if f.class == Class::Protected {
                                 ui.add_space(3.0);
-                                ui.label(icon(Icon::LockClosed, 16.0, MUTED)).on_hover_text("Locked: Windows or an installed app needs this file");
+                                ui.label(icon(Icon::LockClosed, 16.0, pal().muted)).tip("Locked: Windows or an installed app needs this file");
                                 return;
                             }
                             let mut on = s.files.contains(&f.path);
@@ -427,18 +515,18 @@ impl App {
                         row.col(|ui| { ui.label(human(f.size)); });
                         row.col(|ui| { ui.label(muted(f.modified.map(sysinfo::format_time).unwrap_or_default())); });
                         row.col(|ui| match f.class {
-                            Class::Protected => { status(ui, f.label, RED).on_hover_text("Protected / System"); }
-                            Class::Caution => { status(ui, f.label, AMBER).on_hover_text("Used by a program or synced. Check before deleting"); }
-                            Class::Personal => { status(ui, f.label, GREEN); }
+                            Class::Protected => { status(ui, f.label, pal().red).tip("Protected / System"); }
+                            Class::Caution => { status(ui, f.label, pal().amber).tip("Used by a program or synced. Check before deleting"); }
+                            Class::Personal => { status(ui, f.label, pal().green); }
                         });
                         row.col(|ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             if theme::icon_button(ui, Icon::FolderOpen, "Open in Explorer", true).clicked() && let Err(e) = show_in_explorer(&f.path) {
-                                toast = Some((format!("Cannot open Explorer: {e}"), RED));
+                                toast = Some((format!("Cannot open Explorer: {e}"), pal().red));
                             }
                             if theme::icon_button(ui, Icon::Copy, "Copy path", true).clicked() {
                                 ui.ctx().copy_text(f.folder_path.clone());
-                                toast = Some(("Path copied".into(), GREEN));
+                                toast = Some(("Path copied".into(), pal().green));
                             }
                         });
                     });
@@ -456,27 +544,28 @@ impl App {
     pub(super) fn clean_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut r) = self.storage.review.take() else { return };
         let files = !r.req.files.is_empty();
+        let folders = !r.req.modules.is_empty();
         let recycle = files && !r.req.permanent;
         let bin = r.req.caches.iter().any(|c| c.kind == Kind::RecycleBin);
         let caution = r.req.files.iter().filter(|f| f.class == Class::Caution).count();
-        let consent = bin || caution > 0 || (files && r.req.permanent);
+        let consent = bin || folders || caution > 0 || (files && r.req.permanent);
         let mut keep = true;
         let height = ctx.content_rect().height();
         let resp = egui::Modal::new(egui::Id::unique("clean")).frame(theme::dialog()).show(ctx, |ui| {
             ui.set_width(620.0);
             if recycle {
-                theme::dialog_head(ui, Icon::Recycle, ACCENT, "Move to the Recycle Bin?", "You can restore these files until the bin is emptied.");
+                theme::dialog_head(ui, Icon::Recycle, pal().accent, "Move to the Recycle Bin?", "You can restore these files until the bin is emptied.");
             } else {
-                theme::dialog_head(ui, Icon::Delete, RED, "Delete permanently?", "This cannot be undone.");
+                theme::dialog_head(ui, Icon::Delete, pal().red, "Delete permanently?", "This cannot be undone.");
             }
             egui::Grid::new("clean-summary").num_columns(2).spacing([24.0, 6.0]).show(ui, |ui| {
                 for (k, v) in [
-                    ("Files", r.count.to_string()),
+                    (if folders { "Folders" } else { "Files" }, r.count.to_string()),
                     (if recycle { "Size" } else { "Space to be freed" }, format!("{} ({} bytes)", human(r.bytes), r.bytes)),
                     ("Mode", if recycle { "Recycle Bin (can be restored)" } else { "Permanent (cannot be undone)" }.to_owned()),
                 ] {
                     ui.label(muted(k));
-                    ui.label(v);
+                    ui.label(rich(v));
                     ui.end_row();
                 }
             });
@@ -485,6 +574,9 @@ impl App {
                     let b = self.storage.caches.get(c.id).map_or(0, |i| i.bytes);
                     ui.label(muted(format!("{}  {}", human(b), c.name)));
                 }
+                for m in &r.req.modules {
+                    ui.add(egui::Label::new(muted(m.to_string_lossy())).wrap());
+                }
                 for f in &r.req.files {
                     ui.add(egui::Label::new(muted(format!("{}  {}", human(f.size), f.folder_path))).wrap());
                 }
@@ -492,18 +584,20 @@ impl App {
             if recycle {
                 ui.add(egui::Label::new(muted("Space is freed only when you empty the Recycle Bin.")).wrap());
                 if r.bytes > r.room {
-                    notice(ui, Icon::Warning, AMBER, &format!(
+                    notice(ui, Icon::Warning, pal().amber, &format!(
                         "The Recycle Bin has room for {} more. Windows removes its oldest items for good to make space, and files over its limit are skipped.", human(r.room)
                     ));
                 }
+            } else if folders {
+                ui.add(egui::Label::new(muted("Run npm install in a project to get its packages back. Stop its development server first.")).wrap());
             } else if !files {
                 ui.add(egui::Label::new(muted("Caches are deleted directly, because moving them to the Recycle Bin would free nothing. Files in use are skipped.")).wrap());
             }
             if caution > 0 {
-                notice(ui, Icon::Warning, AMBER, &format!("Files used by a program, virtual machine or synced folder: {caution}. Deleting them can break it or remove the online copy."));
+                notice(ui, Icon::Warning, pal().amber, &format!("Files used by a program, virtual machine or synced folder: {caution}. Deleting them can break it or remove the online copy."));
             }
             if consent {
-                ui.checkbox(&mut r.accepted, RichText::new(if recycle { "I have checked these files" } else { "I understand this cannot be undone" }).color(RED));
+                ui.checkbox(&mut r.accepted, rich(if recycle { "I have checked these files" } else { "I understand this cannot be undone" }).color(pal().red));
             }
             theme::dialog_foot(ui, |ui| {
                 let label = match (self.env.elevated, recycle) {

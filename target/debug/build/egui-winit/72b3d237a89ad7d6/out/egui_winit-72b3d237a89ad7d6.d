@@ -1,9 +1,0 @@
-F:\PROJECTS\Windows app\Optimizator\target\debug\build\egui-winit/72b3d237a89ad7d6\out\egui_winit-72b3d237a89ad7d6.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\clipboard.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\dropped_file.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\safe_area.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\window_settings.rs
-
-F:\PROJECTS\Windows app\Optimizator\target\debug\build\egui-winit/72b3d237a89ad7d6\out\libegui_winit-72b3d237a89ad7d6.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\clipboard.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\dropped_file.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\safe_area.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\window_settings.rs
-
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\lib.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\clipboard.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\dropped_file.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\safe_area.rs:
-C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\egui-winit-0.38.1\src\window_settings.rs:

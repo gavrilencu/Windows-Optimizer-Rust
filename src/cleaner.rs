@@ -11,7 +11,7 @@ use std::os::windows::ffi::OsStrExt;
 use std::os::windows::fs::MetadataExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
 
@@ -56,6 +56,8 @@ pub enum Kind {
     WindowsUpdate,
     DeliveryOptimization,
     RecycleBin,
+    /// Build cache and untagged images, removed by Docker itself.
+    Docker,
     /// Shown for information; removed only by Windows' own tool.
     WindowsOld,
 }
@@ -66,10 +68,17 @@ pub struct Category {
     pub note: &'static str,
     pub recommended: bool,
     pub kind: Kind,
+    /// Listed under developer caches.
+    pub dev: bool,
 }
 
 const fn c(id: &'static str, name: &'static str, recommended: bool, kind: Kind, note: &'static str) -> Category {
-    Category { id, name, note, recommended, kind }
+    Category { id, name, note, recommended, kind, dev: false }
+}
+
+/// Everything here is downloaded or built again when a project needs it.
+const fn d(id: &'static str, name: &'static str, note: &'static str) -> Category {
+    Category { id, name, note, recommended: false, kind: Kind::Files, dev: true }
 }
 
 pub static CATEGORIES: &[Category] = &[
@@ -88,6 +97,16 @@ pub static CATEGORIES: &[Category] = &[
     c("prefetch", "Prefetch", false, Kind::Files, "Rarely worth it: apps start slower until Windows rebuilds it"),
     c("recycle", "Recycle Bin", false, Kind::RecycleBin, "Permanently deletes everything in the Recycle Bin of the Windows drive"),
     c("winold", "Previous Windows (Windows.old)", false, Kind::WindowsOld, "Lets you go back to the earlier version. Remove it only with Windows' own cleanup tool"),
+    d("npm", "npm cache", "Downloaded again when you install packages"),
+    d("yarn", "Yarn cache", "Downloaded again when you install packages"),
+    d("pnpm", "pnpm store", "Projects that are already installed keep working; new installs download again"),
+    d("pip", "pip & uv cache", "Python packages kept for reuse. Your environments are not touched"),
+    d("cargo", "Cargo registry", "Downloaded crates. The next build needs an internet connection"),
+    d("go", "Go build & module cache", "The next build is slower and needs an internet connection"),
+    d("nuget", "NuGet packages", "The next restore needs an internet connection"),
+    d("gradle", "Gradle caches", "The next Android or Java build is much slower. Close Android Studio first"),
+    d("composer", "Composer cache", "PHP packages kept for reuse"),
+    Category { id: "docker", name: "Docker build cache", note: "Also removes untagged images. Containers, volumes and named images stay. Docker must be running. Its disk file on Windows may not shrink", recommended: false, kind: Kind::Docker, dev: true },
 ];
 
 #[cfg(test)]
@@ -100,6 +119,8 @@ struct Spot {
     dir: PathBuf,
     names: &'static [(&'static str, &'static str)],
     min_age: Duration,
+    /// Also remove links found inside. Only the link goes, never what it points to.
+    links: bool,
 }
 
 /// Fixed system locations plus the target user's profile (not the elevated account's).
@@ -123,12 +144,15 @@ impl Places {
     }
 
     fn spots(&self, id: &str) -> Vec<Spot> {
-        let all = |dir: PathBuf| Spot { dir, names: &[], min_age: Duration::ZERO };
-        let named = |dir: PathBuf, names| Spot { dir, names, min_age: Duration::ZERO };
+        let all = |dir: PathBuf| Spot { dir, names: &[], min_age: Duration::ZERO, links: false };
+        let named = |dir: PathBuf, names| Spot { dir, names, min_age: Duration::ZERO, links: false };
         let win = |p: &str| self.windows.join(p);
         let local = self.profile.as_ref().map(|p| p.join(r"AppData\Local"));
         let in_local = |list: &[&str]| -> Vec<Spot> {
             local.iter().flat_map(|l| list.iter().map(|p| all(l.join(p)))).collect()
+        };
+        let in_home = |list: &[&str]| -> Vec<Spot> {
+            self.profile.iter().flat_map(|h| list.iter().map(|p| all(h.join(p)))).collect()
         };
         // Chromium keeps one cache set per profile folder, plus shared shader caches.
         let chromium = |root: PathBuf| -> Vec<Spot> {
@@ -195,6 +219,23 @@ impl Places {
                 v.extend(in_local(&[r"Microsoft\Windows\WER\ReportArchive", r"Microsoft\Windows\WER\ReportQueue"]));
                 v
             }
+            "npm" => in_local(&["npm-cache"]),
+            "yarn" => in_local(&[r"Yarn\Cache", r"Yarn\Berry\cache"]),
+            "pnpm" => in_local(&[r"pnpm\store", "pnpm-cache"]),
+            "pip" => in_local(&[r"pip\cache", r"uv\cache"]),
+            "go" => {
+                let mut v = in_local(&["go-build"]);
+                v.extend(in_home(&[r"go\pkg\mod"]));
+                v
+            }
+            "nuget" => {
+                let mut v = in_local(&[r"NuGet\v3-cache", r"NuGet\plugins-cache"]);
+                v.extend(in_home(&[r".nuget\packages"]));
+                v
+            }
+            "cargo" => in_home(&[r".cargo\registry\cache", r".cargo\registry\src"]),
+            "gradle" => in_home(&[r".gradle\caches"]),
+            "composer" => in_local(&[r"Composer\files", r"Composer\repo", r"Composer\vcs"]),
             "winold" => vec![all(self.drive.join("Windows.old"))],
             _ => Vec::new(),
         }
@@ -268,6 +309,8 @@ fn collect(spot: &Spot, cancel: &AtomicBool, out: &mut Found) {
                     out.dirs.push(e.path());
                 }
                 stack.push(e.path());
+            } else if t.is_symlink() && spot.links {
+                out.files.push((e.path(), 0));
             }
         }
     }
@@ -375,6 +418,34 @@ pub fn classify(path: &Path, drive: &Path) -> (Class, &'static str) {
     })
 }
 
+/// A project's downloaded packages, which `npm install` brings back.
+#[derive(Clone, Debug)]
+pub struct Module {
+    pub path: PathBuf,
+    pub project: String,
+    pub size: u64,
+    /// When something in the project itself last changed.
+    pub used: Option<SystemTime>,
+}
+
+/// Only projects of the user's own: apps and editor extensions ship node_modules they need to run.
+fn is_project_module(path: &Path, drive: &Path) -> bool {
+    let Some(project) = path.parent() else { return false };
+    let own = !project.components().any(|c| {
+        let n = c.as_os_str().to_string_lossy().to_lowercase();
+        n.starts_with('.') || n == "appdata" || n == "node_modules" || n == "resources" || n == "nodejs"
+    });
+    let class = classify(&project.join("package.json"), drive).0;
+    own && class == Class::Personal
+        && path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("node_modules"))
+        && project.join("package.json").is_file()
+}
+
+fn last_used(project: &Path) -> Option<SystemTime> {
+    let own = fs::read_dir(project).ok()?.flatten().filter(|e| !e.file_name().eq_ignore_ascii_case("node_modules"));
+    own.filter_map(|e| e.metadata().ok()?.modified().ok()).max()
+}
+
 #[derive(Clone)]
 pub struct ScanRequest {
     /// `None` scans only the caches.
@@ -400,6 +471,8 @@ pub struct CacheInfo {
 pub struct ScanResult {
     pub caches: Vec<(&'static str, CacheInfo)>,
     pub large: Option<Vec<LargeFile>>,
+    /// Largest first.
+    pub modules: Option<Vec<Module>>,
     pub unreadable: u64,
     pub cancelled: bool,
 }
@@ -413,6 +486,7 @@ struct Shared<'a> {
     unreadable: AtomicU64,
     reclaimable: AtomicU64,
     large: Mutex<Vec<LargeFile>>,
+    modules: Mutex<Vec<(PathBuf, Arc<AtomicU64>)>>,
     caches: Mutex<Vec<(&'static str, CacheInfo)>>,
 }
 
@@ -421,7 +495,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 /// Each folder becomes its own pool task, so idle threads pick up work from big trees.
-fn walk<'s>(scope: &rayon::Scope<'s>, dir: PathBuf, s: &'s Shared<'s>) {
+/// `owner` adds up the size of the node_modules folder we are in.
+fn walk<'s>(scope: &rayon::Scope<'s>, dir: PathBuf, owner: Option<Arc<AtomicU64>>, s: &'s Shared<'s>) {
     if s.cancel.load(Ordering::Relaxed) {
         return;
     }
@@ -434,12 +509,21 @@ fn walk<'s>(scope: &rayon::Scope<'s>, dir: PathBuf, s: &'s Shared<'s>) {
         if t.is_dir() {
             let p = e.path();
             if s.exclude.is_empty() || !s.exclude.contains(&p.to_string_lossy().to_lowercase()) {
-                scope.spawn(move |sc| walk(sc, p, s));
+                let mut owner = owner.clone();
+                if owner.is_none() && e.file_name().eq_ignore_ascii_case("node_modules") && is_project_module(&p, s.drive) {
+                    let size = Arc::new(AtomicU64::new(0));
+                    lock(&s.modules).push((p.clone(), size.clone()));
+                    owner = Some(size);
+                }
+                scope.spawn(move |sc| walk(sc, p, owner, s));
             }
         } else if t.is_file() {
             s.files.fetch_add(1, Ordering::Relaxed);
             // On Windows this comes from the directory listing; no extra disk access.
             let Ok(m) = e.metadata() else { continue };
+            if let Some(o) = &owner {
+                o.fetch_add(m.len(), Ordering::Relaxed);
+            }
             const OFFLINE: u32 = 0x1000 | 0x40000 | 0x40_0000;
             // Online-only cloud files take no space here, and deleting one deletes it online.
             if m.len() < s.min || m.file_attributes() & OFFLINE != 0 {
@@ -460,10 +544,49 @@ fn walk<'s>(scope: &rayon::Scope<'s>, dir: PathBuf, s: &'s Shared<'s>) {
     }
 }
 
+fn docker() -> Option<PathBuf> {
+    // A fixed place that only administrators can write to.
+    Some(PathBuf::from(std::env::var_os("ProgramFiles")?).join(r"Docker\Docker\resources\bin\docker.exe")).filter(|p| p.is_file())
+}
+
+/// Docker prints decimal units, such as "1.25GB".
+fn docker_size(s: &str) -> Option<u64> {
+    let s = s.split_whitespace().next()?;
+    let at = s.find(|c: char| c.is_ascii_alphabetic())?;
+    let unit = match s[at..].to_uppercase().as_str() {
+        "B" => 1.0,
+        "KB" => 1e3,
+        "MB" => 1e6,
+        "GB" => 1e9,
+        "TB" => 1e12,
+        _ => return None,
+    };
+    Some((s[..at].parse::<f64>().ok()? * unit) as u64)
+}
+
+fn docker_cache(cancel: &AtomicBool) -> CacheInfo {
+    let Some(exe) = docker() else { return CacheInfo::default() };
+    let args = ["system", "df", "--format", "{{.Type}}|{{.TotalCount}}|{{.Reclaimable}}"];
+    match exec::run_limited(&exe, &args, Duration::from_secs(15), cancel) {
+        Ok((0, out)) => out
+            .lines()
+            .find_map(|l| {
+                let mut p = l.strip_prefix("Build Cache|")?.split('|');
+                Some(CacheInfo { files: p.next()?.parse().ok()?, bytes: docker_size(p.next()?)?, denied: false })
+            })
+            .unwrap_or_default(),
+        // Installed, but not running.
+        _ => CacheInfo { denied: true, ..Default::default() },
+    }
+}
+
 fn measure(cat: &'static Category, places: &Places, env: &Env, cancel: &AtomicBool) -> CacheInfo {
     if cat.kind == Kind::RecycleBin {
         let (bytes, files) = recycle_info(&places.drive).filter(|_| env.same_user).unwrap_or_default();
         return CacheInfo { bytes, files, denied: !env.same_user };
+    }
+    if cat.kind == Kind::Docker {
+        return docker_cache(cancel);
     }
     let mut f = Found::default();
     for spot in places.spots(cat.id) {
@@ -492,6 +615,7 @@ fn scan_at(req: &ScanRequest, places: &Places, env: &Env, cancel: &AtomicBool, o
         unreadable: AtomicU64::new(0),
         reclaimable: AtomicU64::new(0),
         large: Mutex::default(),
+        modules: Mutex::default(),
         caches: Mutex::default(),
     };
     let live = |s: &Shared| Live {
@@ -506,14 +630,14 @@ fn scan_at(req: &ScanRequest, places: &Places, env: &Env, cancel: &AtomicBool, o
                 for cat in CATEGORIES {
                     sc.spawn(move |_| {
                         let info = measure(cat, places, env, cancel);
-                        if cat.kind != Kind::WindowsOld {
+                        if !matches!(cat.kind, Kind::WindowsOld | Kind::Docker) {
                             s.reclaimable.fetch_add(info.bytes, Ordering::Relaxed);
                         }
                         lock(&s.caches).push((cat.id, info));
                     });
                 }
                 if req.min_size.is_some() {
-                    sc.spawn(move |sc| walk(sc, s.drive.to_owned(), s));
+                    sc.spawn(move |sc| walk(sc, s.drive.to_owned(), None, s));
                 }
             });
         });
@@ -526,7 +650,21 @@ fn scan_at(req: &ScanRequest, places: &Places, env: &Env, cancel: &AtomicBool, o
     on_live(live(&shared));
     let mut large = shared.large.into_inner().unwrap_or_default();
     large.sort_by_key(|f| std::cmp::Reverse(f.size));
+    let mut modules: Vec<Module> = shared
+        .modules
+        .into_inner()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(path, size)| Module {
+            project: path.parent().unwrap_or(&path).to_string_lossy().into_owned(),
+            size: size.load(Ordering::Relaxed),
+            used: path.parent().and_then(last_used),
+            path,
+        })
+        .collect();
+    modules.sort_by_key(|m| std::cmp::Reverse(m.size));
     Ok(ScanResult {
+        modules: req.min_size.map(|_| modules),
         caches: shared.caches.into_inner().unwrap_or_default(),
         large: req.min_size.map(|_| large),
         unreadable: shared.unreadable.into_inner(),
@@ -631,6 +769,8 @@ fn recycle(path: &Path) -> Result<(), String> {
 pub struct CleanRequest {
     pub caches: Vec<&'static Category>,
     pub files: Vec<LargeFile>,
+    /// node_modules folders.
+    pub modules: Vec<PathBuf>,
     pub permanent: bool,
 }
 
@@ -681,7 +821,7 @@ impl Run<'_> {
         if self.last.elapsed() > Duration::from_millis(100) {
             self.last = std::time::Instant::now();
             self.s.send(Event::Cleaning(format!(
-                "Deleted {} files | Freed {} | Skipped {}",
+                "Deleted {} files, freed {}, skipped {}",
                 self.r.deleted + self.r.recycled,
                 human(self.r.freed),
                 self.r.skipped
@@ -760,6 +900,19 @@ fn clean_category(cat: &'static Category, places: &Places, env: &Env, cancel: &A
             run.r.freed += before.bytes.saturating_sub(after.bytes);
             run.write(format!("DELETED {} Delivery Optimization cache", before.bytes.saturating_sub(after.bytes)));
         }
+        Kind::Docker => {
+            let exe = docker().ok_or("Docker Desktop was not found")?;
+            for args in [["builder", "prune", "--force"], ["image", "prune", "--force"]] {
+                let (code, out) = exec::run_limited(&exe, &args, Duration::from_secs(600), cancel).map_err(|e| format!("Docker: {e}"))?;
+                if code != 0 {
+                    return Err(format!("Docker: {}", exec::one_line(&out)));
+                }
+                // Not counted as freed: Docker's disk file on Windows keeps its size for now.
+                let total = out.lines().find(|l| l.starts_with("Total")).unwrap_or("nothing to remove").to_owned();
+                run.write(format!("DOCKER {} {}: {total}", args[0], args[1]));
+                run.s.log(Level::Info, format!("Docker {}: {total}", args[0]));
+            }
+        }
         Kind::RecycleBin => {
             if !env.same_user {
                 return Err(format!("sign in as {} to empty that Recycle Bin", env.user));
@@ -780,6 +933,19 @@ fn clean_category(cat: &'static Category, places: &Places, env: &Env, cancel: &A
         Kind::WindowsOld => return Err("use Windows' own cleanup tool for this".into()),
     }
     Ok(())
+}
+
+/// Remove one node_modules folder. The project next to it is never touched.
+fn remove_module(path: &Path, places: &Places, cancel: &AtomicBool, run: &mut Run) -> Result<(), String> {
+    let real = plain(&path.canonicalize().map_err(|e| reason(&e))?);
+    if !same_path(&real, path) || !is_project_module(&real, &places.drive) {
+        return Err("refused: not a project's node_modules folder".into());
+    }
+    clean_spot(&Spot { dir: path.to_owned(), names: &[], min_age: Duration::ZERO, links: true }, cancel, run);
+    if cancel.load(Ordering::Relaxed) {
+        return Err("stopped before it was finished; run npm install in this project".into());
+    }
+    delete_checked(path, &|p| same_path(p, path)).map_err(|e| format!("some files are still there: {}", reason(&e)))
 }
 
 /// Every check runs again here; what the UI allowed is not trusted.
@@ -821,7 +987,7 @@ fn clean_at(req: &CleanRequest, places: &Places, env: &Env, reports: &Path, s: &
     let file = fs::File::create_new(&report)
         .map_err(|e| format!("Nothing was deleted: cannot create the report {}: {e}", report.display()))?;
     let cancel = s.cancel_flag();
-    let total = req.caches.len() + req.files.len();
+    let total = req.caches.len() + req.files.len() + req.modules.len();
     let mut run = Run {
         r: CleanReport { free_before: sysinfo::disk_space().0, ..Default::default() },
         file: io::BufWriter::new(file),
@@ -871,6 +1037,22 @@ fn clean_at(req: &CleanRequest, places: &Places, env: &Env, reports: &Path, s: &
                 run.shown = 0;
                 run.skipped(&f.path, &e);
             }
+        }
+    }
+    for (i, m) in req.modules.iter().enumerate() {
+        if cancel.load(Ordering::Relaxed) {
+            break;
+        }
+        run.s.progress(format!("Deleting {}", m.display()), req.caches.len() + req.files.len() + i, total);
+        run.shown = 0;
+        let before = run.r.freed;
+        match remove_module(m, places, &cancel, &mut run) {
+            Ok(()) => {
+                run.r.removed.insert(m.clone());
+                let msg = format!("Deleted: {} ({})", m.display(), human(run.r.freed - before));
+                run.s.log(Level::Info, msg);
+            }
+            Err(e) => run.skipped(m, &e),
         }
     }
     if cancel.load(Ordering::Relaxed) {
@@ -1066,6 +1248,46 @@ mod tests {
         let r = scan_at(&req, &places, &env, &go, &|_| {}).unwrap();
         assert!(r.cancelled && r.large.unwrap().is_empty());
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn node_modules_are_found_and_removed_without_following_links() {
+        // The sandbox is inside AppData, which real scans leave alone, so use the build folder.
+        let root = plain(&Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize().unwrap()).join("target").join(format!("wf-modules-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let (places, env) = (fake(&root), Env::detect(false, None));
+        let app = root.join(r"code\app");
+        put(&app.join("package.json"), 2);
+        put(&app.join(r"src\main.js"), 5);
+        put(&app.join(r"node_modules\a\index.js"), 3000);
+        put(&app.join(r"node_modules\a\node_modules\b\package.json"), 10);
+        put(&root.join(r"code\lib\index.js"), 7);
+        junction(&app.join(r"node_modules\lib"), &root.join(r"code\lib"));
+        put(&root.join(r"code\noproject\node_modules\x.js"), 9);
+        for p in [r"Users\me\.vscode\extensions\e", r"Program Files\tool", r"Users\me\AppData\Roaming\npm"] {
+            put(&root.join(p).join("package.json"), 2);
+            put(&root.join(p).join(r"node_modules\k.js"), 2);
+        }
+        let go = AtomicBool::new(false);
+        let r = scan_at(&ScanRequest { min_size: Some(1 << 40), exclude: vec![] }, &places, &env, &go, &|_| {}).unwrap();
+        let found = r.modules.unwrap();
+        assert_eq!(found.iter().map(|m| (m.path.clone(), m.size)).collect::<Vec<_>>(), [(app.join("node_modules"), 3010)]);
+        assert!(found[0].used.is_some());
+
+        let bad = root.join(r"Program Files\tool\node_modules");
+        let req = CleanRequest { modules: vec![app.join("node_modules"), bad.clone(), app.join("src")], permanent: true, ..Default::default() };
+        let (r, _) = clean_at(&req, &places, &env, &root, &mut Sink::for_test()).unwrap();
+        assert!(!app.join("node_modules").exists() && app.join(r"src\main.js").exists() && app.join("package.json").exists());
+        assert!(root.join(r"code\lib\index.js").exists(), "the target of a link stays");
+        assert!(bad.join("k.js").exists());
+        assert_eq!((r.removed.len(), r.skipped, r.freed), (1, 2, 3010));
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn docker_sizes() {
+        assert_eq!(docker_size("1.5GB (30%)"), Some(1_500_000_000));
+        assert_eq!((docker_size("0B"), docker_size("12.3kB"), docker_size("x")), (Some(0), Some(12_300), None));
     }
 
     #[test]

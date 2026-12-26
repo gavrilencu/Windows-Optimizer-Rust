@@ -2,10 +2,10 @@
 
 use std::net::IpAddr;
 
-use eframe::egui::{self, Color32, CornerRadius, FontId, Rect, RichText, Ui, pos2, vec2};
+use eframe::egui::{self, Color32, CornerRadius, FontId, Rect, Ui, pos2, vec2};
 
 use super::performance::strip;
-use super::theme::{self, AMBER, GREEN, Icon, Look, MUTED, TEXT, badge, bold, button, button_as, muted, notice, section, status};
+use super::theme::{self, rich, Tip, Icon, Look, badge, bold, button, button_as, muted, notice, section, status, pal};
 use super::{App, page};
 use crate::net_bench::{self, BenchRun, DnsResult, Saved, Stat, Target};
 use crate::network::DNS;
@@ -51,13 +51,13 @@ fn verdict(b: &Stat, a: &Stat) -> (String, Color32) {
     let d = a.avg - b.avg;
     let noise = b.jitter.max(a.jitter).max(1.0);
     if a.method != b.method {
-        ("not comparable".into(), MUTED)
+        ("not comparable".into(), pal().muted)
     } else if d.abs() <= noise {
-        (format!("{d:+.1} ms, within noise"), MUTED)
+        (format!("{d:+.1} ms, within noise"), pal().muted)
     } else if d < 0.0 {
-        (format!("{d:+.1} ms, faster"), GREEN)
+        (format!("{d:+.1} ms, faster"), pal().green)
     } else {
-        (format!("{d:+.1} ms, slower"), AMBER)
+        (format!("{d:+.1} ms, slower"), pal().amber)
     }
 }
 
@@ -71,7 +71,7 @@ impl App {
 
     fn save_lab(&mut self) {
         if let Err(e) = net_bench::save(&self.env, &self.lab.saved) {
-            self.note(e, AMBER);
+            self.note(e, pal().amber);
         }
     }
 
@@ -134,7 +134,7 @@ impl App {
                         .into_iter()
                         .filter_map(|(n, r)| Some((n, r?.stats.iter().find(|s| s.host == t.host)?)))
                         .collect();
-                    let name = |ui: &mut Ui| { ui.label(t.label.as_str()).on_hover_text(&t.host); };
+                    let name = |ui: &mut Ui| { ui.label(t.label.as_str()).tip(&t.host); };
                     let del = |ui: &mut Ui| {
                         theme::icon_button(ui, Icon::Dismiss, &format!("Remove {}", t.label), idle).clicked()
                     };
@@ -153,7 +153,7 @@ impl App {
                         if n == 0 { name(ui) } else { ui.label(""); }
                         ui.label(muted(*run));
                         if let Some(e) = &s.error {
-                            ui.colored_label(AMBER, e);
+                            ui.colored_label(pal().amber, theme::tr(e));
                             for _ in 0..4 {
                                 ui.label("");
                             }
@@ -163,15 +163,15 @@ impl App {
                             ui.label(format!("{:.1}", s.max));
                             ui.label(format!("{:.1}", s.jitter));
                             let loss = format!("{:.0}%", s.loss());
-                            if s.loss() > 0.0 { ui.colored_label(AMBER, loss) } else { ui.label(loss) };
+                            if s.loss() > 0.0 { ui.colored_label(pal().amber, loss) } else { ui.label(loss) };
                         }
                         ui.horizontal(|ui| {
                             if n == 1 && let (Some(b), Some(a)) = (find(before, &t.host), find(after, &t.host)) {
                                 let (text, c) = verdict(b, a);
-                                ui.label(RichText::new(text).size(12.5).color(c));
+                                ui.label(rich(text).size(12.5).color(c));
                             }
                             if s.method == "TCP" {
-                                badge(ui, "TCP", MUTED).on_hover_text("This server ignores pings, so the time to open a connection was measured");
+                                badge(ui, "TCP", pal().muted).tip("This server ignores pings, so the time to open a connection was measured");
                             }
                         });
                         if n == 0 {
@@ -187,8 +187,8 @@ impl App {
             });
             ui.separator();
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.lab.label).hint_text("Name").desired_width(120.0).margin(egui::Margin::symmetric(12, 8)));
-                ui.add(egui::TextEdit::singleline(&mut self.lab.host).hint_text("Game server address or IP").desired_width((ui.available_width() - 310.0).clamp(110.0, 230.0)).margin(egui::Margin::symmetric(12, 8)));
+                ui.add(egui::TextEdit::singleline(&mut self.lab.label).hint_text(theme::tr("Name")).desired_width(120.0).margin(egui::Margin::symmetric(12, 8)));
+                ui.add(egui::TextEdit::singleline(&mut self.lab.host).hint_text(theme::tr("Game server address or IP")).desired_width((ui.available_width() - 310.0).clamp(110.0, 230.0)).margin(egui::Margin::symmetric(12, 8)));
                 if button(ui, Icon::Add, "Add server", false, idle).clicked() {
                     self.add_target();
                 }
@@ -208,11 +208,11 @@ impl App {
     pub(super) fn add_target(&mut self) {
         let host = self.lab.host.trim().to_lowercase();
         if !net_bench::valid_host(&host) {
-            self.note("Enter a server name or IPv4 address, without http:// or a port", AMBER);
+            self.note("Enter a server name or IPv4 address, without http:// or a port", pal().amber);
         } else if self.lab.saved.targets.iter().any(|t| t.host == host) {
-            self.note("That server is already in the list", AMBER);
+            self.note("That server is already in the list", pal().amber);
         } else if self.lab.saved.targets.len() >= 16 {
-            self.note("The list is full (16 servers)", AMBER);
+            self.note("The list is full (16 servers)", pal().amber);
         } else {
             let label = self.lab.label.trim();
             let label = if label.is_empty() { host.clone() } else { label.chars().take(24).collect() };
@@ -254,10 +254,10 @@ impl App {
                 let (rect, resp) = strip(ui, bars.len() as f32 * 14.0 + 10.0);
                 let p = ui.painter();
                 if resp.hovered() {
-                    p.rect_filled(rect, CornerRadius::same(4), Color32::from_white_alpha(6));
+                    p.rect_filled(rect, CornerRadius::same(4), pal().stripe);
                 }
-                let name = p.layout(t.label.clone(), FontId::proportional(12.5), TEXT, 116.0);
-                p.galley(pos2(rect.left(), rect.center().y - name.size().y / 2.0), name, TEXT);
+                let name = p.layout(t.label.clone(), FontId::proportional(12.5), pal().text, 116.0);
+                p.galley(pos2(rect.left(), rect.center().y - name.size().y / 2.0), name, pal().text);
                 let x0 = rect.left() + 124.0;
                 let scale = (rect.right() - 60.0 - x0).max(20.0) / max;
                 for (i, (s, c)) in bars.iter().enumerate() {
@@ -265,14 +265,14 @@ impl App {
                     let bar = Rect::from_min_size(pos2(x0, y), vec2((s.avg * scale).max(2.0), 12.0));
                     // Square at the baseline, rounded at the data end.
                     p.rect_filled(bar, CornerRadius { nw: 0, sw: 0, ne: 4, se: 4 }, *c);
-                    p.text(pos2(bar.right() + 6.0, bar.center().y), egui::Align2::LEFT_CENTER, format!("{:.1}", s.avg), FontId::proportional(11.5), TEXT);
+                    p.text(pos2(bar.right() + 6.0, bar.center().y), egui::Align2::LEFT_CENTER, format!("{:.1}", s.avg), FontId::proportional(11.5), pal().text);
                 }
-                p.vline(x0, rect.y_range(), egui::Stroke::new(1.0, theme::BORDER));
+                p.vline(x0, rect.y_range(), egui::Stroke::new(1.0, theme::pal().border));
                 resp.on_hover_ui_at_pointer(|ui| {
                     ui.label(bold(t.label.as_str(), 13.5));
                     for (n, s) in [("Before", b), ("After", a)] {
                         if let Some(s) = s {
-                            ui.label(format!("{n}: {:.1} ms average, {:.1}-{:.1}, jitter {:.1}, loss {:.0}%", s.avg, s.min, s.max, s.jitter, s.loss()));
+                            ui.label(rich(format!("{n}: {:.1} ms average, {:.1}-{:.1}, jitter {:.1}, loss {:.0}%", s.avg, s.min, s.max, s.jitter, s.loss())));
                         }
                     }
                 });
@@ -283,7 +283,7 @@ impl App {
     fn apply_dns(&mut self, name: &str, v4: &str, v6: &str) {
         let item = net_bench::dns_item(name, v4, v6);
         if item.steps.is_empty() {
-            self.note("No connected physical network adapter was found", AMBER);
+            self.note("No connected physical network adapter was found", pal().amber);
             return;
         }
         // "In use now" would be out of date.
@@ -295,7 +295,7 @@ impl App {
         section(ui, "DNS servers");
         ui.label(muted("DNS decides how fast a site or server name is looked up. It does not change ping once you are in a game."));
         if self.env.domain.is_some() {
-            notice(ui, Icon::Warning, AMBER, "This is a domain PC. Public DNS can break access to company resources.");
+            notice(ui, Icon::Warning, pal().amber, "This is a domain PC. Public DNS can break access to company resources.");
         }
         let can = self.can_change();
         let best = net_bench::fastest(&self.lab.dns);
@@ -303,12 +303,12 @@ impl App {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.label("Custom DNS");
-                ui.add(egui::TextEdit::singleline(&mut self.lab.custom).hint_text("e.g. 76.76.2.0, 76.76.10.0").desired_width(230.0).margin(egui::Margin::symmetric(12, 8)));
+                ui.label(rich("Custom DNS"));
+                ui.add(egui::TextEdit::singleline(&mut self.lab.custom).hint_text(theme::tr("e.g. 76.76.2.0, 76.76.10.0")).desired_width(230.0).margin(egui::Margin::symmetric(12, 8)));
                 if button(ui, Icon::Checkmark, "Apply custom", false, can).clicked() {
                     match net_bench::parse_servers(&self.lab.custom) {
                         Ok((a, b)) => apply = Some(("Custom".to_owned(), a, b)),
-                        Err(e) => self.note(e, AMBER),
+                        Err(e) => self.note(e, pal().amber),
                     }
                 }
             });
@@ -316,7 +316,7 @@ impl App {
                 if button(ui, Icon::TopSpeed, "Test DNS speed", true, !self.worker.busy).clicked() {
                     let first = self.lab.custom.split([',', ' ', ';']).find(|p| !p.is_empty()).map(str::parse::<IpAddr>);
                     match first {
-                        Some(Err(_)) => self.note("The custom DNS address is not valid", AMBER),
+                        Some(Err(_)) => self.note("The custom DNS address is not valid", pal().amber),
                         other => self.start(Job::DnsBench(other.and_then(Result::ok))),
                     }
                 }
@@ -340,21 +340,21 @@ impl App {
                     ui.horizontal(|ui| {
                         let l = ui.label(d.name.as_str());
                         if let Some(p) = d.preset {
-                            l.on_hover_text(DNS[p].note);
+                            l.tip(DNS[p].note);
                         }
                         if best == Some(i) {
-                            status(ui, "Fastest", GREEN);
+                            status(ui, "Fastest", pal().green);
                         }
                     });
                     ui.label(muted(d.server.as_str()));
                     if d.answered == 0 {
-                        ui.colored_label(AMBER, "no answer");
+                        ui.colored_label(pal().amber, theme::tr("no answer"));
                         ui.label("");
                     } else {
                         ui.label(bold(format!("{:.1} ms", d.median), 13.5));
                         ui.label(format!("{:.1} ms", d.worst));
                     }
-                    ui.label(format!("{} of {}", d.answered, d.sent));
+                    ui.label(rich(format!("{} of {}", d.answered, d.sent)));
                     if d.current {
                         ui.label("");
                     } else {

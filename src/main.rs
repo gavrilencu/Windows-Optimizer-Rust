@@ -3,13 +3,18 @@
 
 mod backup;
 mod cleaner;
+mod devenv;
 mod elevation;
 mod exec;
+mod features;
 mod installer;
 mod net_bench;
 mod network;
 mod performance;
+mod ports;
+mod prefs;
 mod reg;
+mod setup_file;
 mod sysinfo;
 mod tweaks;
 mod ui;

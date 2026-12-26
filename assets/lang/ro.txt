@@ -1,0 +1,1432 @@
+Dashboard|Panou
+This PC at a glance, and presets to start from|Starea PC-ului pe scurt și profiluri de la care să pornești
+Debloat & Apps|Debloat și aplicații
+Remove preinstalled apps, telemetry and promotions|Șterge aplicații preinstalate, telemetrie și promoții
+FPS & System|FPS și sistem
+Gaming, power and background settings|Setări pentru jocuri, alimentare și fundal
+Performance & Input|Performanță și control
+Startup programs, graphics drivers, gaming session, mouse and keyboard|Programe de pornire, drivere video, sesiune de joc, mouse și tastatură
+Network Tweaks|Optimizări rețea
+Adapter and TCP settings that reduce delay inside this PC|Setări de adaptor și TCP care reduc întârzierea din interiorul PC-ului
+Network & Ping Lab|Laborator ping
+Measure latency before and after, and find the fastest DNS|Măsoară latența înainte și după și găsește cel mai rapid DNS
+Dev & App Installer|Instalare aplicații
+Install, update and remove apps with winget|Instalează, actualizează și șterge aplicații cu winget
+Dev Setup|Mediu de dezvoltare
+Windows features, PATH, Git, SSH keys and ports in use|Funcții Windows, PATH, Git, chei SSH și porturi ocupate
+Storage & Cache|Stocare și cache
+Clear caches, old node_modules and large files|Curăță cache-uri, node_modules vechi și fișiere mari
+Logs & Rollback|Jurnal și anulare
+Undo changes and export reports|Anulează modificări și exportă rapoarte
+Settings|Setări
+Language, colours and moving to another PC|Limba, culorile și mutarea pe alt PC
+Optimize|Optimizare
+Network|Rețea
+Develop|Dezvoltare
+Manage|Administrare
+Also create a System Restore point (optional)|Creează și un punct de restaurare a sistemului (opțional)
+Turns on System Protection for the Windows drive if it is off. If you ask for one and it fails, nothing is changed.|Pornește Protecția sistemului pentru unitatea Windows dacă este oprită. Dacă îl ceri și eșuează, nu se modifică nimic.
+Not available: System Restore is turned off by a Windows policy on this PC. Changes can still be undone from the snapshot.|Indisponibil: Restaurarea sistemului este oprită de o politică Windows pe acest PC. Modificările se pot anula oricum din instantaneu.
+Unreadable snapshot {}|Instantaneu imposibil de citit {}
+Nothing to change: this PC already matches your selection|Nimic de modificat: PC-ul corespunde deja selecției
+Version {}|Versiunea {}
+Restart as admin|Repornește ca admin
+Until then you can look around and preview, but not change anything|Până atunci poți explora și previzualiza, dar nu poți modifica nimic
+Administrator rights were not granted|Drepturile de administrator nu au fost acordate
+Preview only|Doar previzualizare
+{}: per-user settings are changed for this account|{}: setările de utilizator se schimbă pentru acest cont
+Running with another administrator's account. Settings are changed for {}, but apps installed per user go to the administrator's profile.|Rulează cu alt cont de administrator. Setările se schimbă pentru {}, dar aplicațiile instalate pe utilizator ajung în profilul administratorului.
+Gaming session active: background programs are slowed down.|Sesiune de joc activă: programele din fundal sunt încetinite.
+Some changes take effect after you restart Windows.|Unele modificări au efect după ce repornești Windows.
+Restart now|Repornește acum
+Switch on what you want. You see every change before it is made.|Pornește ce vrei. Vezi fiecare modificare înainte să fie făcută.
+across all pages|pe toate paginile
+Review changes|Verifică modificările
+Activity|Activitate
+Everything WinForge did, step by step|Tot ce a făcut WinForge, pas cu pas
+winget missing|winget lipsește
+Stop after this step|Oprește după acest pas
+Review 1 change|Verifică o modificare
+Review {} changes|Verifică {d} modificări
+Nothing has been changed yet. Each earlier value is saved before it is replaced.|Încă nu s-a modificat nimic. Fiecare valoare veche se salvează înainte să fie înlocuită.
+Restart|Repornire
+I understand: apps are removed for every user, and Extreme items can break features|Înțeleg: aplicațiile se șterg pentru toți utilizatorii, iar elementele Extreme pot strica funcții
+I have read the warnings for the Extreme items and want to apply them|Am citit avertismentele elementelor Extreme și vreau să le aplic
+Apply changes|Aplică modificările
+Apply (needs administrator)|Aplică (necesită administrator)
+Close|Închide
+all {} remaining changes|toate cele {} modificări rămase
+Restore earlier settings?|Restaurezi setările anterioare?
+This puts back {} from the run on {}. Removed apps come back with default settings; their old data is not recovered.|Revin {} din rularea de la {}. Aplicațiile șterse revin cu setările implicite; datele lor vechi nu se recuperează.
+Restore|Restaurează
+This puts back {}, to how things were before the first one.|Revin {}, la starea dinaintea primei modificări.
+Reset Winsock?|Resetezi Winsock?
+This repairs broken network connections by resetting the socket catalog. VPN, proxy and some security software may need to be reinstalled. It cannot be undone automatically and needs a restart.|Repară conexiuni de rețea defecte prin resetarea catalogului de socket-uri. Programele VPN, proxy și unele programe de securitate pot necesita reinstalare. Nu se poate anula automat și necesită repornire.
+Reset Winsock|Resetează Winsock
+Restart Windows now?|Repornești Windows acum?
+Save your work in other programs first.|Salvează întâi munca din celelalte programe.
+Report saved: {}|Raport salvat: {}
+Cannot open {}|Nu se poate deschide {}
+Finishing the current step. Close the window again when it is done|Se termină pasul curent. Închide din nou fereastra când este gata
+{} is removed from this PC. It cannot be undone here, but you can install it again.|{} se șterge de pe acest PC. Nu se poate anula de aici, dar o poți instala din nou.
+{} is removed from this PC. Other programs may need it. It cannot be undone here, but you can install it again.|{} se șterge de pe acest PC. Alte programe pot avea nevoie de ea. Nu se poate anula de aici, dar o poți instala din nou.
+{} of {} changes can be undone, {}|{} din {} modificări se pot anula, {}
+{} of {} changes can be undone, restore point #{}, {}|{} din {} modificări se pot anula, punct de restaurare #{}, {}
+Last cleanup: {} files deleted, {} freed, {} skipped|Ultima curățare: {d} fișiere șterse, {} eliberați, {} sărite
+Last cleanup: {} files deleted, {} freed, {} skipped. {} files ({}) are in the Recycle Bin and still use space until you empty it|Ultima curățare: {d} fișiere șterse, {} eliberați, {} sărite. {d} fișiere ({}) sunt în Coșul de reciclare și ocupă spațiu până îl golești
+Scanned {} files. Found {} large files and {} of caches|{} fișiere scanate. S-au găsit {d} fișiere mari și {} de cache-uri
+Scanned {} files. Found {} large files and {} of caches (stopped early)|{} fișiere scanate. S-au găsit {d} fișiere mari și {} de cache-uri (oprit mai devreme)
+{}. Hardware supports: {}|{}. Hardware-ul suportă: {}
+{}. Hardware supports: {}. Locked: {}|{}. Hardware-ul suportă: {}. Blocat: {}
+Driver {} (Windows: {})|Driver {} (Windows: {})
+Driver {} (Windows: {}), dated {}|Driver {} (Windows: {}), din {}
+Driver {}, dated {}|Driver {}, din {}
+{} applied, no errors|{} aplicate, fără erori
+{} applied, {} failed; details are in the log|{} aplicate, {} eșuate; detaliile sunt în jurnal
+{} changes restored, no errors|{d} modificări restaurate, fără erori
+{} changes restored, {} failed; details are in the log|{d} modificări restaurate, {} eșuate; detaliile sunt în jurnal
+{} apps uninstalled, no errors|{d} aplicații dezinstalate, fără erori
+{} apps uninstalled, {} failed; details are in the log|{d} aplicații dezinstalate, {} eșuate; detaliile sunt în jurnal
+{} packages ready, no errors|{d} pachete gata, fără erori
+{} packages ready, {} failed; details are in the log|{d} pachete gata, {} eșuate; detaliile sunt în jurnal
+Service {}: {} -> {}|Serviciul {}: {} -> {}
+Remove {}|Elimină {}
+on|pornit
+off|oprit
+disabled|dezactivat
+enabled|activat
+manual|manual
+automatic|automat
+running|pornit
+stopped|oprit
+installed|instalate
+unknown|necunoscut
+Light grey|Gri deschis
+Orange|Portocaliu
+Amber|Chihlimbar
+Working...|Se lucrează...
+Frontend|Frontend
+Node.js, an editor, browsers for testing and design tools|Node.js, un editor, browsere pentru testare și unelte de design
+.NET backend|Backend .NET
+.NET SDK, Visual Studio, SQL Server and Docker|.NET SDK, Visual Studio, SQL Server și Docker
+Python & AI|Python și AI
+Python, uv, notebooks and language models that run on this PC|Python, uv, notebook-uri și modele de limbaj care rulează pe acest PC
+Docker, Kubernetes and Terraform, with a good terminal|Docker, Kubernetes și Terraform, cu un terminal bun
+Mobile|Mobil
+Android Studio, Java, and tools to control a connected phone|Android Studio, Java și unelte pentru controlul unui telefon conectat
+Settings that did not stay|Setări care nu s-au păstrat
+1 change is no longer active|O modificare nu mai este activă
+{} changes are no longer active|{d} modificări nu mai sunt active
+Windows was updated since your last run, and updates can switch settings back.|Windows s-a actualizat de la ultima rulare, iar actualizările pot anula setări.
+A Windows update, another program or a change by hand switched them back.|O actualizare Windows, alt program sau o schimbare manuală le-a anulat.
+Review and reapply|Verifică și reaplică
+Ignore|Ignoră
+Active tweaks|Optimizări active
+of {}|din {}
+Removable apps|Aplicații care se pot șterge
+Free space|Spațiu liber
+of {} GB|din {} GB
+Changes you can undo|Modificări de anulat
+This PC belongs to the domain {}. Company policy may block or revert changes; check with IT before you continue.|Acest PC face parte din domeniul {}. Politica firmei poate bloca sau anula modificările; întreabă departamentul IT înainte să continui.
+Start with a preset|Începe cu un profil
+A preset only fills in the selection. You see every change before anything happens.|Un profil doar completează selecția. Vezi fiecare modificare înainte să se întâmple ceva.
+Low risk|Risc mic
+Uses more power|Consumă mai mult
+Removes apps|Șterge aplicații
+Preview|Vezi
+{} settings|{d} setări
+This PC|Acest PC
+Processor|Procesor
+{} threads|{d} fire de execuție
+Graphics|Placă video
+Memory|Memorie
+Core security|Securitatea nucleului
+Safety net|Plasă de siguranță
+Nothing to undo. A snapshot is saved each time you apply changes.|Nimic de anulat. La fiecare aplicare se salvează un instantaneu.
+{}: {} changes can be undone|{}: {d} modificări se pot anula
+Last run|Ultima rulare
+Undo last run|Anulează ultima rulare
+Turned off by a Windows policy on this PC. WinForge uses its own snapshots.|Oprită de o politică Windows pe acest PC. WinForge folosește instantaneele proprii.
+Optional. Latest: {}|Opțional. Cel mai recent: {}
+Optional. Restore points are visible to administrators only.|Opțional. Punctele de restaurare sunt vizibile doar administratorilor.
+Optional. No restore point found.|Opțional. Nu există niciun punct de restaurare.
+Windows System Restore|Restaurare sistem Windows
+Create restore point|Creează punct de restaurare
+Check this PC again|Verifică din nou acest PC
+Reads which settings and apps are active now. Changes nothing.|Citește ce setări și aplicații sunt active acum. Nu modifică nimic.
+Scan again|Scanează din nou
+Your account|Contul tău
+Whole PC|Tot PC-ul
+Variables|Variabile
+Git & SSH|Git și SSH
+Ports|Porturi
+Refresh|Reîmprospătează
+Reading PATH, Git and ports...|Se citesc PATH, Git și porturile...
+Nothing to change|Nimic de modificat
+Undo all|Anulează tot
+PATH is where terminals look for commands such as git or node. Windows searches the whole-PC list first, from top to bottom.|PATH este locul unde terminalele caută comenzi precum git sau node. Windows caută întâi în lista întregului PC, de sus în jos.
+all PATH changes made with WinForge|toate modificările PATH făcute cu WinForge
+Remove {} unneeded|Elimină {} inutile
+Entries whose folder does not exist, and repeated ones|Intrări al căror dosar nu există și intrări repetate
+No missing or repeated folders|Niciun dosar lipsă sau repetat
+Save PATH|Salvează PATH
+Discard edits|Renunță la modificări
+This list is empty|Lista este goală
+Add a folder below.|Adaugă un dosar mai jos.
+Folder not found|Dosar negăsit
+Safe to remove unless you plan to create this folder|Se poate elimina, dacă nu vrei să creezi acest dosar
+Repeated|Repetat
+The same folder is already searched earlier|Același dosar este căutat deja mai sus
+Drive not connected|Unitate neconectată
+On a network or removable drive that WinForge cannot see now|Pe o unitate de rețea sau detașabilă pe care WinForge nu o vede acum
+Remove|Elimină
+Move down|Mută mai jos
+Move up|Mută mai sus
+Full path, e.g. C:\Tools\bin|Cale completă, ex. C:\Tools\bin
+Add folder|Adaugă dosar
+all variable changes made with WinForge|toate modificările de variabile făcute cu WinForge
+No variables|Nicio variabilă
+Add one below.|Adaugă una mai jos.
+(hidden)|(ascuns)
+Locked|Blocat
+Delete {}|Șterge {}
+Delete this variable?|Ștergi această variabilă?
+Programs that read {} may stop working. You can bring it back with Undo all.|Programele care citesc {} se pot opri din funcționat. O poți aduce înapoi cu Anulează tot.
+Delete|Șterge
+Edit {}|Editează {}
+Add or change a variable|Adaugă sau schimbă o variabilă
+Name, e.g. JAVA_HOME|Nume, ex. JAVA_HOME
+Value|Valoare
+Save|Salvează
+Passwords and keys are edited only in Windows, so they never reach WinForge's logs.|Parolele și cheile se editează doar în Windows, ca să nu ajungă în jurnalele WinForge.
+Open Windows dialog|Deschide fereastra Windows
+Programs that are already open see changes only after you restart them.|Programele deja deschise văd modificările doar după ce le repornești.
+Git for Windows was not found, or it is installed only for your account. Install Git from Dev & App Installer.|Git pentru Windows nu a fost găsit sau este instalat doar pentru contul tău. Instalează Git din Instalare aplicații.
+Your identity in commits|Identitatea ta în commit-uri
+Name|Nume
+First and last name|Prenume și nume
+Email|Email
+The one from your GitHub or GitLab account|Cel din contul tău GitHub sau GitLab
+First branch in new projects|Prima ramură în proiecte noi
+Allow long paths in Git|Permite căi lungi în Git
+Save Git settings|Salvează setările Git
+all Git settings changed with WinForge|toate setările Git schimbate cu WinForge
+SSH keys|Chei SSH
+A key lets you use GitHub, GitLab or a server without typing a password. Give away only the public key.|Cu o cheie folosești GitHub, GitLab sau un server fără să scrii parola. Dă altora doar cheia publică.
+No SSH keys yet|Nicio cheie SSH încă
+Create one below.|Creează una mai jos.
+Copy public key|Copiază cheia publică
+Public key copied. Paste it on the GitHub or GitLab page|Cheia publică a fost copiată. Lipește-o pe pagina GitHub sau GitLab
+GitHub keys page|Pagina de chei GitHub
+GitLab keys page|Pagina de chei GitLab
+The browser could not be opened|Browserul nu a putut fi deschis
+Create a key|Creează o cheie
+Key name|Numele cheii
+Passphrase (optional)|Frază de acces (opțional)
+Protects the key if someone copies the file. You type it when you use the key|Protejează cheia dacă cineva copiază fișierul. O scrii când folosești cheia
+Create key|Creează cheia
+This name is taken|Numele este deja folosit
+Type ed25519. An existing key is never overwritten.|Tip ed25519. O cheie existentă nu este suprascrisă niciodată.
+Port or program, e.g. 3000|Port sau program, ex. 3000
+Show parts of Windows|Arată componentele Windows
+{} programs waiting for TCP connections. Press Refresh to look again.|Programe care așteaptă conexiuni TCP: {}. Apasă Reîmprospătează ca să verifici din nou.
+No program uses this port|Niciun program nu folosește acest port
+It is free, or used by a part of Windows that is hidden.|Este liber sau folosit de o componentă Windows care este ascunsă.
+Port|Port
+Program|Program
+Reachable from|Accesibil de pe
+Location|Locație
+Process {}|Proces {}
+Other devices too|Și alte dispozitive
+If the firewall allows it|Dacă firewall-ul permite
+This PC only|Doar acest PC
+Stop {} on port {}|Oprește {} de pe portul {}
+Stop this service?|Oprești acest serviciu?
+{} frees port {} and starts again with Windows, or when you undo it in Logs & Rollback.|{} eliberează portul {} și pornește din nou odată cu Windows sau când anulezi din Jurnal și anulare.
+Stop service|Oprește serviciul
+Stop service {}|Oprire serviciu {}
+Stop this program?|Oprești acest program?
+{} (process {}) is closed at once, without saving. Unsaved work in it is lost.|{} (proces {}) se închide imediat, fără salvare. Munca nesalvată din el se pierde.
+Stop program|Oprește programul
+Unknown|Necunoscut
+Uninstall this app?|Dezinstalezi această aplicație?
+Uninstall|Dezinstalează
+Queued|În așteptare
+Uninstall {}|Dezinstalează {}
+Update {}|Actualizează {}
+{}, update to {}|{}, se poate actualiza la {}
+Installed {}|Instalat {}
+Checking installed apps|Se verifică aplicațiile instalate
+This takes a few seconds.|Durează câteva secunde.
+Everything is up to date|Totul este la zi
+winget knows no newer versions of your apps.|winget nu știe versiuni mai noi ale aplicațiilor tale.
+No apps found|Nicio aplicație găsită
+Only apps that winget can manage are listed here.|Aici apar doar aplicațiile pe care le poate gestiona winget.
+Pick a set to select everything in it. You can switch apps on or off before you install.|Alege un set ca să selectezi tot ce conține. Poți porni sau opri aplicații înainte să instalezi.
+{} of {} already installed|{} din {} deja instalate
+Select {}|Selectează {}
+Enter an exact winget ID such as Publisher.App|Scrie un ID winget exact, de forma Editor.Aplicație
+Close the apps first; some cannot be updated while they run.|Închide întâi aplicațiile; unele nu se pot actualiza cât timp rulează.
+Update all ({})|Actualizează tot ({})
+{} selected|{} selectate
+Installing accepts the apps' licence terms.|Prin instalare accepți licențele aplicațiilor.
+Install selected ({})|Instalează selecția ({})
+Clear|Golește
+Search {} apps|Caută în {d} aplicații
+All apps|Toate aplicațiile
+Ready-made sets|Seturi gata făcute
+Installed|Instalate
+Updates|Actualizări
+Selected|Selectate
+winget was not found. It comes with 'App Installer' from the Microsoft Store. Try the repair under 'All apps' first, then the Store page.|winget nu a fost găsit. Vine cu „App Installer” din Microsoft Store. Încearcă întâi repararea din „Toate aplicațiile”, apoi pagina din Store.
+Open Store page|Deschide pagina Store
+The Microsoft Store could not be opened. Visit aka.ms/getwinget in a browser|Microsoft Store nu a putut fi deschis. Intră pe aka.ms/getwinget într-un browser
+Select none|Deselectează tot
+Select all|Selectează tot
+Not in this list|Nu este în listă
+Look it up with 'winget search' and add its exact ID below.|Caută cu „winget search” și adaugă mai jos ID-ul exact.
+Any other winget package|Orice alt pachet winget
+Exact ID, e.g. Publisher.App|ID exact, ex. Editor.Aplicație
+Add to list|Adaugă în listă
+Package manager|Managerul de pachete
+Repair winget|Repară winget
+Registers or reinstalls winget when it is missing or broken.|Înregistrează sau reinstalează winget când lipsește sau este defect.
+Repair|Repară
+Reset sources|Resetează sursele
+Restores winget's default package sources.|Restabilește sursele implicite de pachete winget.
+Reset|Resetează
+Undo last run does not remove apps installed here. Uninstall them from the Installed list.|Anulează ultima rulare nu șterge aplicațiile instalate aici. Dezinstalează-le din lista Instalate.
+not comparable|nu se poate compara
+{} ms, within noise|{} ms, în marja de eroare
+{} ms, faster|{} ms, mai rapid
+{} ms, slower|{} ms, mai lent
+Latency benchmark|Test de latență
+Measure before|Măsoară înainte
+Measure after|Măsoară după
+Pings per server|Ping-uri pe server
+Cancel test|Oprește testul
+Baseline from {}, {} pings each. It is kept across restarts.|Referință din {}, câte {} ping-uri. Se păstrează și după repornire.
+Measure before you change anything, apply your tweaks, restart if asked, then measure after.|Măsoară înainte să schimbi ceva, aplică optimizările, repornește dacă ți se cere, apoi măsoară după.
+Server|Server
+Run|Test
+Min|Min
+Average|Medie
+Max|Max
+Jitter|Variație
+Loss|Pierderi
+Change|Diferență
+Address|Adresă
+Before|Înainte
+After|După
+{} ms|{} ms
+This server ignores pings, so the time to open a connection was measured|Serverul ignoră ping-urile, așa că s-a măsurat timpul de deschidere a unei conexiuni
+Game server address or IP|Adresa sau IP-ul serverului de joc
+Add server|Adaugă server
+Default list|Lista implicită
+Enter a server name or IPv4 address, without http:// or a port|Scrie un nume de server sau o adresă IPv4, fără http:// și fără port
+That server is already in the list|Serverul este deja în listă
+The list is full (16 servers)|Lista este plină (16 servere)
+Average latency, ms (shorter is better)|Latență medie, ms (mai scurt este mai bine)
+{}: {} ms average, {}-{}, jitter {}, loss {}%|{}: medie {} ms, {}-{}, variație {}, pierderi {}%
+No connected physical network adapter was found|Nu s-a găsit niciun adaptor de rețea fizic conectat
+DNS servers|Servere DNS
+DNS decides how fast a site or server name is looked up. It does not change ping once you are in a game.|DNS decide cât de repede este găsit numele unui site sau server. Nu schimbă ping-ul după ce ai intrat în joc.
+This is a domain PC. Public DNS can break access to company resources.|Acest PC este într-un domeniu. DNS-ul public poate bloca accesul la resursele firmei.
+Custom DNS|DNS propriu
+Apply custom|Aplică DNS propriu
+Test DNS speed|Testează viteza DNS
+The custom DNS address is not valid|Adresa DNS introdusă nu este validă
+Flush DNS cache|Golește memoria DNS
+Back to automatic (DHCP)|Înapoi la automat (DHCP)
+Resolver|Server DNS
+Typical|Tipic
+Slowest|Cel mai lent
+Answered|Răspunsuri
+Fastest|Cel mai rapid
+no answer|niciun răspuns
+{} of {}|{} din {}
+Apply {}|Aplică {}
+A gap of 1-2 ms is not noticeable. Quad9 blocks malware sites; AdGuard also blocks ads.|O diferență de 1-2 ms nu se simte. Quad9 blochează site-uri cu malware; AdGuard blochează și reclame.
+Export .json|Exportă .json
+Export .log|Exportă .log
+Open backup folder|Deschide dosarul de backup
+Snapshots|Instantanee
+No snapshots yet|Niciun instantaneu încă
+One is saved each time you apply changes, so you can go back.|Se salvează unul la fiecare aplicare, ca să poți reveni.
+Activity this session|Activitate în această sesiune
+Fully restored|Restaurat complet
+Restore all|Restaurează tot
+Details|Detalii
+Restored|Restaurat
+Undo this|Anulează asta
+Startup & tasks|Pornire
+GPU & MSI mode|Video și MSI
+Power & gaming session|Alimentare
+Mouse & keyboard|Mouse și tastatură
+Reading startup entries, drivers and input settings...|Se citesc programele de pornire, driverele și setările de intrare...
+Name, publisher, updater, telemetry...|Nume, editor, actualizare, telemetrie...
+Show locked entries|Arată și blocate
+Restore original state|Stare inițială
+{} startup changes made with WinForge|{d} modificări de pornire făcute cu WinForge
+all startup changes made with WinForge|toate modificările de pornire făcute cu WinForge
+{} entries, {} enabled. Switching one off keeps the program installed. Turning off an updater also stops its security updates.|{d} intrări, {} active. Oprirea uneia păstrează programul instalat. Dacă oprești un program de actualizare, se opresc și actualizările lui de securitate.
+Publisher|Editor
+Command|Comandă
+Locked: {}|Blocat: {}
+Enable|Activează
+Disable|Dezactivează
+Graphics drivers|Drivere video
+Over 6 months old|Mai vechi de 6 luni
+{} days old|Vechime {d} zile
+Driver {}|Driver {}
+Copy link|Copiază linkul
+Link copied|Link copiat
+Official driver page|Pagina oficială a driverului
+WinForge shows the age of your driver. It cannot see whether a newer one exists; check the official page.|WinForge arată vechimea driverului. Nu poate ști dacă există unul mai nou; verifică pagina oficială.
+MSI mode (message-signaled interrupts)|Mod MSI (întreruperi prin mesaje)
+Leave this alone unless you are fixing a latency problem. Most devices already use MSI, and a wrong setting can cause a black screen, no network, or Windows failing to start. If that happens, start in Safe Mode and undo it there. Installing a driver may reset it.|Nu umbla aici decât dacă rezolvi o problemă de latență. Majoritatea dispozitivelor folosesc deja MSI, iar o setare greșită poate duce la ecran negru, lipsa rețelei sau imposibilitatea de a porni Windows. Dacă se întâmplă, pornește în Safe Mode și anulează de acolo. Instalarea unui driver o poate reseta.
+MSI mode for {}|Mod MSI pentru {}
+MSI on|MSI pornit
+MSI off|MSI oprit
+Not set by driver|Nesetat de driver
+Undo|Anulează
+Power profile|Profil de alimentare
+Desktop / Coding|Desktop / Programare
+Balanced plan. Full speed when needed, quiet and cool otherwise.|Plan echilibrat. Viteză maximă când e nevoie, în rest silențios și rece.
+Gaming (Latency Mode)|Jocuri (latență mică)
+High performance plan. Steadier clocks, more heat and power use.|Plan de performanță ridicată. Frecvențe mai stabile, mai multă căldură și consum.
+In use|În uz
+Use {}|Folosește {}
+Another power plan is in use now, such as Ultimate Performance or one from the PC maker.|Acum este activ alt plan de alimentare, de exemplu Ultimate Performance sau unul de la producătorul PC-ului.
+Back to my original plan|Înapoi la planul meu inițial
+Quiet the background while you play|Liniștește fundalul cât timp te joci
+Session active|Sesiune activă
+1 ms timer held|Temporizator 1 ms menținut
+Stays on until you restore it. Programs get the lowest priority but are not closed or frozen, so tabs, downloads and calls survive. Services are stopped, not disabled; Windows may start its update service again by itself.|Rămâne activă până o restaurezi. Programele primesc prioritatea cea mai mică, dar nu sunt închise sau înghețate, deci filele, descărcările și apelurile continuă. Serviciile sunt oprite, nu dezactivate; Windows își poate porni singur serviciul de actualizare.
+Restore session|Restaurează sesiunea
+Start gaming session|Pornește sesiunea de joc
+Nothing to pause: none of these are running|Nimic de pus pe pauză: niciunul nu rulează
+Slow down browsers|Încetinește browserele
+Chrome, Edge, Firefox, Opera, Brave, Vivaldi|Chrome, Edge, Firefox, Opera, Brave, Vivaldi
+Slow down sync and work apps|Încetinește aplicațiile de sincronizare și de lucru
+OneDrive, Dropbox, Google Drive, Teams, Slack, Adobe|OneDrive, Dropbox, Google Drive, Teams, Slack, Adobe
+Pause search indexing|Pune pe pauză indexarea căutării
+Pause Windows Update downloads|Pune pe pauză descărcările Windows Update
+Hold a 1 ms system timer|Menține un temporizator de sistem de 1 ms
+Only useful with system-wide timer requests, below.|Util doar împreună cu cererile de temporizator la nivel de sistem, de mai jos.
+Timer resolution|Rezoluția temporizatorului
+Current system timer|Temporizatorul actual al sistemului
+Since Windows 10 version 2004, a timer request speeds up only the program that makes it. Games already ask for what they need, so 'timer resolution' tools usually do nothing for them.|Din Windows 10 versiunea 2004, o cerere de temporizator accelerează doar programul care o face. Jocurile cer deja ce le trebuie, așa că uneltele de „timer resolution” de obicei nu le ajută cu nimic.
+System-wide timer requests|Cereri de temporizator la nivel de sistem
+Needs restart|Necesită repornire
+Lets one program's timer request affect all others. Not officially documented by Microsoft; raises idle power use.|Permite ca cererea unui program să le afecteze pe toate celelalte. Nedocumentat oficial de Microsoft; crește consumul în repaus.
+This Windows version has no switch for the old system-wide behaviour.|Această versiune de Windows nu are un comutator pentru vechiul comportament la nivel de sistem.
+Mouse|Mouse
+Turns off 'Enhance pointer precision', so the pointer moves the same distance however fast you move the mouse. Many games read the mouse directly and ignore this.|Oprește „Mărire precizie indicator”, astfel încât indicatorul parcurge aceeași distanță oricât de repede miști mouse-ul. Multe jocuri citesc direct mouse-ul și ignoră setarea.
+Keyboard|Tastatură
+Sticky Keys or Filter Keys is in use on this account. Turning it off can make the keyboard harder to use for someone who relies on it.|Sticky Keys sau Filter Keys este folosit pe acest cont. Oprirea poate îngreuna folosirea tastaturii pentru cine are nevoie de el.
+Disable Sticky Keys & Filter Keys|Dezactivează Sticky Keys și Filter Keys
+Also turns off their shortcuts, so pressing Shift five times or holding right Shift no longer interrupts a game.|Oprește și scurtăturile lor, deci cinci apăsări pe Shift sau ținerea lui Shift dreapta nu mai întrerup un joc.
+Delay before a key repeats|Întârziere până la repetarea unei taste
+Shorter starts repeating sooner. Times are approximate.|Mai scurt înseamnă că repetarea începe mai repede. Timpii sunt aproximativi.
+Repeat rate|Viteza de repetare
+Affects typing and menus; most games track key presses themselves.|Afectează scrisul și meniurile; majoritatea jocurilor urmăresc singure apăsarea tastelor.
+{} per s|{} pe s
+Apply key repeat|Aplică repetarea
+Gaming (fastest)|Jocuri (cel mai rapid)
+Windows default|Implicit Windows
+Change interrupt mode?|Schimbi modul de întrerupere?
+If the screen stays black or Windows does not start afterwards: interrupt startup three times to reach Windows Recovery, choose Troubleshoot > Advanced options > Startup Settings, start in Safe Mode, and open the undo file named below.|Dacă ecranul rămâne negru sau Windows nu mai pornește: întrerupe pornirea de trei ori ca să ajungi în Windows Recovery, alege Troubleshoot > Advanced options > Startup Settings, pornește în Safe Mode și deschide fișierul de anulare de mai jos.
+The current value is saved first, in a snapshot and in C:\ProgramData\WinForge\registry\<newest folder>\undo-msi-mode.reg. Activity shows the exact path; write it down.|Valoarea actuală se salvează întâi, într-un instantaneu și în C:\ProgramData\WinForge\registry\<cel mai nou dosar>\undo-msi-mode.reg. Calea exactă apare în Activitate; noteaz-o.
+I know how to get back into Windows if this goes wrong|Știu cum să intru din nou în Windows dacă ceva nu merge
+Change and restart later|Schimbă și repornește mai târziu
+Cancel|Renunță
+Setup saved: {}|Configurația a fost salvată: {}
+Load setup|Încarcă configurația
+Fill in apps and settings from a file. winget export files work too|Completează aplicații și setări dintr-un fișier. Merg și fișierele winget export
+Save setup|Salvează configurația
+Keep your apps and settings in a file for another PC or a fresh Windows|Păstrează aplicațiile și setările într-un fișier pentru alt PC sau un Windows nou
+Choose what goes into the file. It has no passwords, licences or personal files.|Alege ce intră în fișier. Nu conține parole, licențe sau fișiere personale.
+Selected apps|Aplicații selectate
+Installed apps|Aplicații instalate
+Active settings|Setări active
+Choose where to save|Alege unde se salvează
+This only fills in the selection. You can change it, and nothing happens until you press Install or Apply.|Doar completează selecția. O poți schimba și nu se întâmplă nimic până nu apeși Instalează sau Aplică.
+Apps to install|Aplicații de instalat
+Settings to turn on|Setări de pornit
+Built-in apps to remove|Aplicații Windows de șters
+{} already done or not for this PC|{} deja făcute sau nepotrivite pentru acest PC
+Entries left out because WinForge does not know them: {}|Intrări omise fiindcă WinForge nu le cunoaște: {}
+Add to selection|Adaugă la selecție
+Selection filled in. Apps wait on the installer page, settings on their own pages|Selecția a fost completată. Aplicațiile așteaptă pe pagina de instalare, iar setările pe paginile lor
+Appearance|Aspect
+Log files and reports stay in English.|Jurnalele și rapoartele rămân în engleză.
+Like Windows follows the app colour chosen in Windows settings.|„Ca Windows” urmează culoarea aplicațiilor aleasă în setările Windows.
+Dark|Întunecată
+Light|Deschisă
+Like Windows|Ca Windows
+Accent colour|Culoare de accent
+For buttons, switches and the selected page.|Pentru butoane, comutatoare și pagina selectată.
+Move to another PC|Mutare pe alt PC
+Setup file|Fișier de configurație
+Save your apps and settings, and load them on another PC or after reinstalling Windows.|Salvează aplicațiile și setările și încarcă-le pe alt PC sau după reinstalarea Windows.
+After a Windows update|După o actualizare Windows
+Settings that were reset|Setări care au fost resetate
+WinForge checks at every start and tells you on the dashboard.|WinForge verifică la fiecare pornire și te anunță pe Panou.
+WinForge checks at every start. You chose to ignore {}.|WinForge verifică la fiecare pornire. Ai ales să ignori {}.
+Stop ignoring|Nu mai ignora
+free on the Windows drive|liberi pe unitatea Windows
+{} used of {}|{} folosiți din {}
+Before: {} free|Înainte: {} liberi
+After: {} free|După: {} liberi
+Cancel scan|Oprește scanarea
+Scan drive|Scanează unitatea
+List files larger than|Arată fișiere mai mari de
+Excluded folders ({})|Dosare excluse ({})
+Full path, e.g. C:\Games|Cale completă, ex. C:\Games
+Exclude|Exclude
+Caches & junk|Cache-uri și fișiere inutile
+Developer caches|Cache-uri de dezvoltator
+No developer caches on this PC.|Niciun cache de dezvoltator pe acest PC.
+Open Windows cleanup|Deschide curățarea Windows
+Cannot open Disk Cleanup: {}. Use Settings > System > Storage|Nu se poate deschide Curățare disc: {}. Folosește Setări > Sistem > Stocare
+Not scanned|Nescanat
+Not running|Nu rulează
+Size unknown|Mărime necunoscută
+Needs administrator|Necesită administrator
+Empty|Gol
+Clean selected...|Curăță selecția...
+{} in {} files|{} în {d} fișiere
+Scan the drive first to see sizes|Scanează întâi unitatea ca să vezi mărimile
+node_modules folders|Dosare node_modules
+No project with node_modules was found.|Nu s-a găsit niciun proiect cu node_modules.
+Downloaded packages of your projects. Delete them for projects you do not work on now; npm install brings them back. The project itself is not touched.|Pachetele descărcate ale proiectelor tale. Șterge-le la proiectele la care nu lucrezi acum; npm install le aduce înapoi. Proiectul în sine nu este atins.
+Select unused for 90 days ({})|Selectează nefolosite de 90 de zile ({})
+Project last changed {}|Proiect modificat ultima dată {}
+Delete selected folders...|Șterge dosarele selectate...
+{} selected, {}|{} selectate, {}
+Large files|Fișiere mari
+No large files|Niciun fișier mare
+Nothing above this size was found.|Nu s-a găsit nimic peste această mărime.
+Not scanned yet|Nescanat încă
+Scan the drive to list its largest files. Online-only cloud files are left out because they use no space here.|Scanează unitatea ca să vezi cele mai mari fișiere. Fișierele aflate doar în cloud sunt omise, fiindcă nu ocupă spațiu aici.
+Everything except locked files|Tot, în afară de fișierele blocate
+Deselect all|Deselectează totul
+Delete permanently (Shift+Delete)|Șterge definitiv (Shift+Delete)
+Off: files go to the Recycle Bin and can be restored|Oprit: fișierele merg în Coșul de reciclare și pot fi restaurate
+{} folders could not be read.|{d} dosare nu au putut fi citite.
+Delete selected permanently...|Șterge definitiv selecția...
+Move selected to Recycle Bin...|Mută selecția în Coșul de reciclare...
+File name|Nume fișier
+Full path|Cale completă
+Size|Mărime
+Last modified|Modificat
+Category|Categorie
+Locked: Windows or an installed app needs this file|Blocat: Windows sau o aplicație instalată are nevoie de acest fișier
+Protected / System|Protejat / Sistem
+Used by a program or synced. Check before deleting|Folosit de un program sau sincronizat. Verifică înainte să ștergi
+Open in Explorer|Deschide în Explorer
+Cannot open Explorer: {}|Nu se poate deschide Explorer: {}
+Copy path|Copiază calea
+Path copied|Cale copiată
+Move to the Recycle Bin?|Muți în Coșul de reciclare?
+You can restore these files until the bin is emptied.|Poți restaura fișierele până golești coșul.
+Delete permanently?|Ștergi definitiv?
+This cannot be undone.|Nu se poate anula.
+Folders|Dosare
+Files|Fișiere
+Space to be freed|Spațiu eliberat
+{} ({} bytes)|{} ({} octeți)
+Mode|Mod
+Recycle Bin (can be restored)|Coș de reciclare (se poate restaura)
+Permanent (cannot be undone)|Definitiv (nu se poate anula)
+Space is freed only when you empty the Recycle Bin.|Spațiul se eliberează doar când golești Coșul de reciclare.
+The Recycle Bin has room for {} more. Windows removes its oldest items for good to make space, and files over its limit are skipped.|În Coșul de reciclare mai încap {}. Windows șterge definitiv elementele cele mai vechi ca să facă loc, iar fișierele peste limită sunt sărite.
+Run npm install in a project to get its packages back. Stop its development server first.|Rulează npm install în proiect ca să aduci pachetele înapoi. Oprește întâi serverul lui de dezvoltare.
+Caches are deleted directly, because moving them to the Recycle Bin would free nothing. Files in use are skipped.|Cache-urile se șterg direct, fiindcă mutarea în Coșul de reciclare nu ar elibera nimic. Fișierele în uz sunt sărite.
+Files used by a program, virtual machine or synced folder: {}. Deleting them can break it or remove the online copy.|Fișiere folosite de un program, o mașină virtuală sau un dosar sincronizat: {}. Ștergerea lor îl poate strica sau poate șterge copia online.
+I have checked these files|Am verificat aceste fișiere
+I understand this cannot be undone|Înțeleg că nu se poate anula
+Delete (needs administrator)|Șterge (necesită administrator)
+Move to Recycle Bin|Mută în Coșul de reciclare
+Delete now|Șterge acum
+Blue|Albastru
+Violet|Violet
+Teal|Turcoaz
+Pink|Roz
+Safe|Sigur
+Moderate|Moderat
+Extreme|Extrem
+Clear search|Șterge căutarea
+Minimize window|Minimizează fereastra
+Restore window|Restaurează fereastra
+Maximize window|Maximizează fereastra
+Close window|Închide fereastra
+Lowers security|Scade securitatea
+Active|Activ
+Already set on this PC. If WinForge set it, undo it in Logs & Rollback|Deja setat pe acest PC. Dacă a fost setat de WinForge, anulează din Jurnal și anulare
+Partly active|Parțial activ
+Not on this PC|Nu există pe acest PC
+Nothing found|Nimic găsit
+No item on this page matches "{}".|Niciun element de pe această pagină nu conține „{}”.
+Search tweaks|Caută optimizări
+Search apps and tweaks|Caută aplicații și optimizări
+Preinstalled apps|Aplicații preinstalate
+Checking which apps are installed...|Se verifică ce aplicații sunt instalate...
+None of the known removable apps are installed.|Nu este instalată niciuna dintre aplicațiile cunoscute care se pot șterge.
+Select all Safe|Selectează tot ce e Sigur
+Remove for all users and new accounts|Șterge pentru toți utilizatorii și conturile noi
+Also deletes the copy Windows keeps, so undo has to download the app from the Store again|Șterge și copia păstrată de Windows, deci anularea trebuie să descarce din nou aplicația din Store
+{} other known apps are not installed here.|Alte {d} aplicații cunoscute nu sunt instalate aici.
+Ping is mostly distance and routing. These settings remove delays inside this PC, usually a millisecond or less. A cable instead of Wi-Fi and a nearby game server help far more.|Ping-ul înseamnă mai ales distanță și rutare. Aceste setări elimină întârzieri din interiorul PC-ului, de obicei o milisecundă sau mai puțin. Un cablu în loc de Wi-Fi și un server de joc apropiat ajută mult mai mult.
+Measure latency and choose DNS|Măsoară latența și alege DNS
+DNS cache|Memoria DNS
+Forgets saved addresses. Try this when one site does not open.|Uită adresele salvate. Încearcă dacă un site nu se deschide.
+Last resort for a broken connection. VPN software may need reinstalling.|Ultima soluție pentru o conexiune defectă. Programele VPN pot necesita reinstalare.
+Reset Winsock...|Resetează Winsock...
+Adapters|Adaptoare
+Interrupt moderation|Moderarea întreruperilor
+Connected|Conectat
+Not connected|Neconectat
+Video editor|Editor video
+AI assistant app|Asistent AI
+Launcher and ads; installed Office programs are unaffected|Lansator și reclame; programele Office instalate nu sunt afectate
+Discontinued by Microsoft|Retras de Microsoft
+News|Știri
+Weather|Vreme
+Web results in Start search|Rezultate web în căutarea din Start
+Get Help|Obținere ajutor
+Some Settings troubleshooters open in this app|Unele instrumente de depanare din Setări se deschid în această aplicație
+Tips|Sfaturi
+Maps|Hărți
+Discontinued; cannot be reinstalled from the Store|Retras; nu se mai poate reinstala din Store
+Mail and Calendar (classic)|Mail și Calendar (clasic)
+Discontinued; replaced by Outlook|Retras; înlocuit de Outlook
+Outlook (new)|Outlook (nou)
+Free mail app, not Office Outlook|Aplicație gratuită de mail, nu Outlook din Office
+Discontinued|Retras
+People|Persoane
+Phone Link|Legătură telefon
+Movies & TV|Filme și TV
+Family Safety|Siguranța familiei
+Keep if you use parental controls|Păstreaz-o dacă folosești controlul parental
+Teams (personal, old)|Teams (personal, vechi)
+Also used for work and school accounts|Folosit și pentru conturi de firmă și școală
+Quick Assist|Asistență rapidă
+Remote help tool|Unealtă de ajutor la distanță
+Clock|Ceas
+Alarms and timers|Alarme și cronometre
+Camera|Cameră
+Sound Recorder|Reportofon
+Sticky Notes|Notițe adezive
+Notes that are not synced are lost|Notițele nesincronizate se pierd
+Photos|Fotografii
+Default image viewer|Vizualizator implicit de imagini
+Default text editor|Editor de text implicit
+Needed for Game Pass|Necesar pentru Game Pass
+Win+G stops working and games may show 'ms-gamingoverlay' prompts|Win+G nu mai funcționează, iar jocurile pot afișa mesaje „ms-gamingoverlay”
+Xbox speech overlay|Suprapunere vocală Xbox
+Xbox Live interface|Interfață Xbox Live
+Friend invites in Xbox-enabled games stop working|Invitațiile de la prieteni în jocurile cu Xbox nu mai funcționează
+Xbox sign-in|Autentificare Xbox
+Breaks sign-in for Minecraft, Forza, Game Pass and others|Strică autentificarea în Minecraft, Forza, Game Pass și altele
+Widgets platform|Platforma Widgets
+The Widgets policy above is the gentler option|Politica Widgets de mai sus este varianta mai blândă
+Store purchase component|Componenta de cumpărare din Store
+BREAKS STORE: purchases and licences stop working|STRICĂ STORE: cumpărăturile și licențele nu mai funcționează
+BREAKS STORE & APP UPDATES: Store apps can no longer be installed or updated, and removed apps are hard to bring back|STRICĂ STORE ȘI ACTUALIZĂRILE: aplicațiile din Store nu se mai pot instala sau actualiza, iar cele șterse sunt greu de adus înapoi
+Privacy & telemetry|Confidențialitate și telemetrie
+Copilot, Recall, Edge & widgets|Copilot, Recall, Edge și widgeturi
+Background services|Servicii în fundal
+Gaming & GPU|Jocuri și placă video
+Power & scheduling|Alimentare și planificare
+Desktop & background activity|Desktop și activitate în fundal
+Security trade-offs|Compromisuri de securitate
+TCP & traffic|TCP și trafic
+Network adapter|Adaptor de rețea
+Windows features|Funcții Windows
+Settings for developers|Setări pentru programatori
+Minimum diagnostic data|Date de diagnosticare minime
+Sets the diagnostic-data policy to its lowest level and disables the DiagTrack upload service. Home and Pro still send Microsoft's 'Required' data; only Enterprise and Education honour level 0.|Pune politica de date de diagnosticare la nivelul minim și dezactivează serviciul de încărcare DiagTrack. Home și Pro trimit în continuare datele „Required”; doar Enterprise și Education respectă nivelul 0.
+Telemetry scheduled tasks|Sarcini programate de telemetrie
+Disables the Compatibility Appraiser, CEIP and disk-diagnostic collection tasks. A feature update may switch them back on.|Dezactivează sarcinile de colectare Compatibility Appraiser, CEIP și diagnosticare disc. O actualizare mare le poate reporni.
+Advertising ID & tailored experiences|ID de publicitate și experiențe personalizate
+Stops apps using your advertising ID and Windows using diagnostic data for tips and ads.|Aplicațiile nu îți mai folosesc ID-ul de publicitate, iar Windows nu mai folosește datele de diagnosticare pentru sfaturi și reclame.
+Suggested apps & Start ads|Aplicații sugerate și reclame în Start
+Turns off silently installed promoted apps, Start suggestions, tips and Settings recommendations.|Oprește aplicațiile promovate instalate pe ascuns, sugestiile din Start, sfaturile și recomandările din Setări.
+Activity history|Istoricul activității
+Stops Windows recording and uploading the apps and files you open.|Windows nu mai înregistrează și nu mai încarcă aplicațiile și fișierele pe care le deschizi.
+Keeps Start search local: no Bing results or search suggestions. Applies after sign-out.|Căutarea din Start rămâne locală: fără rezultate Bing sau sugestii. Se aplică după deconectare.
+Stops crash reports being collected and sent.|Rapoartele de eroare nu mai sunt colectate și trimise.
+Crash dumps and Reliability Monitor details become less useful when troubleshooting.|Fișierele de eroare și Monitorul de fiabilitate devin mai puțin utile la depanare.
+Windows Copilot policy|Politica Windows Copilot
+Turns off the Copilot sidebar through policy. Newer builds ship Copilot as an app; remove that in the app list below.|Oprește bara laterală Copilot prin politică. Versiunile noi au Copilot ca aplicație; șterge-o din lista de mai jos.
+Recall & Click to Do|Recall și Click to Do
+Blocks Recall snapshots and Click to Do through policy. Only has an effect on Copilot+ PCs.|Blochează instantaneele Recall și Click to Do prin politică. Are efect doar pe PC-uri Copilot+.
+Edge background activity & promotions|Activitatea în fundal și promoțiile Edge
+Stops Edge preloading and running after you close it, and hides its sidebar and recommendations. Edge itself and WebView2 stay installed. Edge will show 'managed by your organization'.|Edge nu se mai preîncarcă și nu mai rulează după ce îl închizi, iar bara laterală și recomandările sunt ascunse. Edge și WebView2 rămân instalate. Edge va afișa „gestionat de organizația ta”.
+Widgets|Widgeturi
+Disables the Windows 11 widgets board and its background processes.|Dezactivează panoul de widgeturi din Windows 11 și procesele lui din fundal.
+News and interests|Știri și interese
+Disables the Windows 10 taskbar news feed.|Dezactivează fluxul de știri din bara de activități Windows 10.
+Rarely used services|Servicii rar folosite
+Disables Retail Demo, Downloaded Maps Manager and Fax. Services missing on this PC are skipped.|Dezactivează Retail Demo, Downloaded Maps Manager și Fax. Serviciile care lipsesc de pe acest PC sunt sărite.
+Xbox services|Servicii Xbox
+Disables Xbox sign-in, cloud saves and networking.|Dezactivează autentificarea Xbox, salvările în cloud și rețeaua Xbox.
+Breaks Game Pass, Xbox sign-in, cloud saves and Microsoft Store multiplayer games.|Strică Game Pass, autentificarea Xbox, salvările în cloud și jocurile multiplayer din Microsoft Store.
+Device-management push service|Serviciul push de gestionare a dispozitivelor
+Disables dmwappushservice, which routes telemetry and device-management messages.|Dezactivează dmwappushservice, care transmite telemetrie și mesaje de gestionare.
+Breaks Intune/MDM enrolment. Do not use on work or school PCs.|Strică înrolarea Intune/MDM. Nu îl folosi pe PC-uri de firmă sau școală.
+Print Spooler|Serviciul de imprimare
+Disables printing entirely.|Dezactivează complet imprimarea.
+No printing at all, including Print to PDF.|Nu mai poți imprima deloc, nici în PDF.
+Uninstall OneDrive|Dezinstalează OneDrive
+Runs Microsoft's own OneDrive uninstaller. Your files stay in the cloud and in the local folder. Refuses to run if Desktop, Documents or Pictures are being backed up by OneDrive.|Rulează programul Microsoft de dezinstalare OneDrive. Fișierele rămân în cloud și în dosarul local. Refuză să ruleze dacă Desktop, Documente sau Imagini sunt salvate în OneDrive.
+Files marked 'online-only' can then be opened only at onedrive.com until you reinstall.|Fișierele marcate „doar online” se pot deschide apoi doar pe onedrive.com, până reinstalezi.
+Game Mode|Modul Joc
+Keeps Game Mode on, so Windows prioritises the game and holds back driver installs and restart prompts.|Păstrează Modul Joc pornit, ca Windows să dea prioritate jocului și să amâne instalarea de drivere și mesajele de repornire.
+Background game recording|Înregistrarea jocului în fundal
+Turns off Game Bar capture, which can cost frames while it records.|Oprește captura Game Bar, care poate costa cadre cât timp înregistrează.
+Hardware-accelerated GPU scheduling|Planificare GPU accelerată hardware
+Lets the GPU manage its own memory queue. Required for DLSS Frame Generation. Ignored if the GPU or driver lacks support.|Placa video își gestionează singură coada de memorie. Necesar pentru DLSS Frame Generation. Ignorat dacă placa sau driverul nu suportă.
+Optimizations for windowed games|Optimizări pentru jocuri în fereastră
+Upgrades older DirectX 10/11 windowed games to the low-latency flip model.|Trece jocurile mai vechi DirectX 10/11 în fereastră la modelul flip, cu latență mică.
+Disable Multiplane Overlay (MPO)|Dezactivează Multiplane Overlay (MPO)
+A fix for flicker, stutter or black screens with some drivers. Not a general speed-up, and newer Windows builds may ignore it.|Rezolvă pâlpâiri, sacadări sau ecrane negre cu unele drivere. Nu este o accelerare generală, iar versiunile noi de Windows îl pot ignora.
+Can raise latency and power use in windowed games. Use it only if you see flicker.|Poate crește latența și consumul în jocurile în fereastră. Folosește-l doar dacă vezi pâlpâiri.
+Disable fullscreen optimizations|Dezactivează optimizările pentru ecran complet
+Asks for classic exclusive fullscreen in older games.|Cere ecranul complet exclusiv clasic în jocurile mai vechi.
+Often makes no difference in modern games, and slows down Alt+Tab.|De multe ori nu schimbă nimic în jocurile moderne și încetinește Alt+Tab.
+Multimedia scheduler reserve|Rezerva planificatorului multimedia
+Lowers the CPU share reserved for background work during multimedia playback from 20% to 10%. Small effect.|Reduce de la 20% la 10% partea de procesor rezervată fundalului în timpul redării multimedia. Efect mic.
+Disable mouse acceleration|Dezactivează accelerația mouse-ului
+Turns off 'Enhance pointer precision'. Applies after sign-out.|Oprește „Mărire precizie indicator”. Se aplică după deconectare.
+The pointer will feel different everywhere, not only in games.|Indicatorul se va simți diferit peste tot, nu doar în jocuri.
+High performance power plan|Plan de performanță ridicată
+Keeps the CPU at higher clocks.|Ține procesorul la frecvențe mai mari.
+Shortens battery life on laptops.|Scurtează autonomia laptopurilor.
+Ultimate Performance power plan|Plan Ultimate Performance
+Adds and activates Microsoft's workstation plan, which removes most power-saving delays.|Adaugă și activează planul Microsoft pentru stații de lucru, care elimină majoritatea întârzierilor de economisire a energiei.
+More heat, noise and power use. Not recommended on battery.|Mai multă căldură, zgomot și consum. Nerecomandat pe baterie.
+Disable power throttling|Dezactivează limitarea energiei
+Stops Windows moving background programs to efficiency mode.|Windows nu mai mută programele din fundal în modul eficient.
+Disable Fast Startup|Dezactivează Pornirea rapidă
+Makes Shut down a full shutdown. Avoids stale-driver problems and dual-boot disk locks, but starts a little slower.|Oprirea devine completă. Evită problemele cu drivere vechi și blocarea discului la dual-boot, dar pornirea durează puțin mai mult.
+Disable hibernation|Dezactivează hibernarea
+Deletes hiberfil.sys, freeing several GB. Also turns off Fast Startup.|Șterge hiberfil.sys și eliberează câțiva GB. Oprește și Pornirea rapidă.
+A laptop that runs out of battery while asleep loses unsaved work.|Un laptop care rămâne fără baterie în repaus pierde munca nesalvată.
+Reduce visual effects|Reduce efectele vizuale
+Turns off transparency, window animations and taskbar animations. Font smoothing stays on. Applies after sign-out.|Oprește transparența și animațiile ferestrelor și ale barei de activități. Netezirea fonturilor rămâne. Se aplică după deconectare.
+Remove startup app delay|Elimină întârzierea aplicațiilor de pornire
+Starts your startup apps immediately after sign-in.|Pornește aplicațiile de pornire imediat după conectare.
+Block Store apps in the background|Blochează aplicațiile Store în fundal
+Stops Microsoft Store apps running when they are not open. Desktop programs are unaffected.|Aplicațiile Microsoft Store nu mai rulează când nu sunt deschise. Programele clasice nu sunt afectate.
+Alarms, mail and chat notifications from Store apps may arrive late or not at all.|Alarmele, mailurile și mesajele din aplicațiile Store pot ajunge târziu sau deloc.
+Disable SysMain (Superfetch)|Dezactivează SysMain (Superfetch)
+Stops preloading of frequently used apps. Can help on PCs with constant disk activity.|Oprește preîncărcarea aplicațiilor folosite des. Poate ajuta pe PC-uri cu activitate continuă pe disc.
+Apps may start more slowly. On an SSD there is usually nothing to gain.|Aplicațiile pot porni mai încet. Pe un SSD de obicei nu câștigi nimic.
+Disable search indexing|Dezactivează indexarea căutării
+Stops the Windows Search indexer.|Oprește indexarea Windows Search.
+Start and Explorer search become slow and incomplete, and Outlook search stops working properly.|Căutarea din Start și Explorer devine lentă și incompletă, iar cea din Outlook nu mai merge bine.
+Disable Memory Integrity (HVCI) & VBS|Dezactivează Integritatea memoriei (HVCI) și VBS
+Removes virtualization-based security, which can cost a few percent of FPS on some CPUs. Has no effect if firmware locks it on.|Elimină securitatea bazată pe virtualizare, care poate costa câteva procente de FPS pe unele procesoare. Nu are efect dacă firmware-ul o blochează pornită.
+SECURITY TRADE-OFF: malicious or vulnerable drivers can then attack the Windows kernel. Some anti-cheat systems refuse to run without it. Never part of a preset.|COMPROMIS DE SECURITATE: driverele periculoase sau vulnerabile pot ataca nucleul Windows. Unele sisteme anti-cheat refuză să ruleze fără ea. Nu face parte din niciun profil.
+Delivery Optimization peer sharing|Partajarea Delivery Optimization
+Windows Update downloads only from Microsoft; your PC stops uploading updates to others.|Windows Update descarcă doar de la Microsoft; PC-ul tău nu mai trimite actualizări altora.
+Disable Nagle & delayed ACK|Dezactivează Nagle și ACK întârziat
+Sets TCPNoDelay and TcpAckFrequency on connected adapters. Can help older TCP-based games such as MMOs. Most shooters use UDP and will not change.|Setează TCPNoDelay și TcpAckFrequency pe adaptoarele conectate. Poate ajuta jocuri mai vechi pe TCP, cum sunt MMO-urile. Majoritatea shooterelor folosesc UDP și nu se schimbă.
+Slightly more network overhead.|Trafic de rețea puțin mai mare.
+Disable multimedia network throttling|Dezactivează limitarea rețelei multimedia
+Lifts the packet limit Windows applies while audio or video plays. Matters mainly on gigabit links.|Ridică limita de pachete aplicată de Windows cât timp rulează audio sau video. Contează mai ales pe legături gigabit.
+Can cause audio crackle on some PCs (higher DPC latency).|Poate produce pocnituri audio pe unele PC-uri (latență DPC mai mare).
+Adapter power saving|Economisirea energiei la adaptor
+Stops Windows switching off physical network adapters to save power.|Windows nu mai oprește adaptoarele de rețea fizice ca să economisească energie.
+Disables low-power link states that can add wake-up delay or cause drops. Only where the driver offers the setting.|Dezactivează stările cu consum redus care pot adăuga întârzieri sau căderi. Doar unde driverul oferă setarea.
+Receive Side Scaling on|Receive Side Scaling pornit
+Makes sure network load is spread over several CPU cores. Usually on already.|Împarte traficul de rețea pe mai multe nuclee de procesor. De obicei este deja pornit.
+Disable interrupt moderation|Dezactivează moderarea întreruperilor
+The adapter signals every packet at once instead of in batches: a fraction of a millisecond less delay.|Adaptorul semnalează fiecare pachet imediat, nu în grupuri: o fracțiune de milisecundă mai puțin.
+Raises CPU load noticeably at high throughput and can lower FPS on weaker CPUs.|Crește vizibil încărcarea procesorului la trafic mare și poate scădea FPS-ul pe procesoare slabe.
+Remote access|Acces la distanță
+Remote Registry & Remote Assistance|Remote Registry și Asistență la distanță
+Disables remote registry access and unsolicited remote help. Remote Desktop is not touched.|Dezactivează accesul la registru de la distanță și ajutorul nesolicitat. Remote Desktop nu este atins.
+WSL 2: Linux inside Windows|WSL 2: Linux în Windows
+Runs Ubuntu, Debian and other Linux systems next to Windows. Docker Desktop uses it too. After the restart, install a distribution from Dev & App Installer.|Rulează Ubuntu, Debian și alte sisteme Linux alături de Windows. Îl folosește și Docker Desktop. După repornire, instalează o distribuție din Instalare aplicații.
+Hyper-V virtual machines|Mașini virtuale Hyper-V
+Microsoft's own virtual machine manager. Not in the Home edition.|Managerul Microsoft de mașini virtuale. Nu există în ediția Home.
+VirtualBox and VMware run slower while it is on, and a few games with anti-cheat refuse to start.|VirtualBox și VMware merg mai încet cât timp este pornit, iar câteva jocuri cu anti-cheat refuză să pornească.
+A clean, disposable Windows for trying unknown programs. Everything in it is deleted when you close it. Not in the Home edition.|Un Windows curat, de unică folosință, pentru programe necunoscute. Totul se șterge când îl închizi. Nu există în ediția Home.
+Lets the Android emulator, QEMU and VirtualBox use hardware acceleration together with WSL and Hyper-V.|Emulatorul Android, QEMU și VirtualBox pot folosi accelerarea hardware împreună cu WSL și Hyper-V.
+Developer Mode|Mod programator
+Lets you create symbolic links without administrator rights and run apps you are building without a store licence.|Poți crea legături simbolice fără drepturi de administrator și poți rula aplicațiile pe care le construiești fără licență din Store.
+Apps from outside the Store can then be installed without the usual signature checks.|Aplicațiile din afara Store se pot instala apoi fără verificările obișnuite de semnătură.
+Paths longer than 260 characters|Căi mai lungi de 260 de caractere
+Avoids 'path too long' errors in deep folders such as node_modules. Works in programs that support it; Git has its own switch.|Evită erorile „path too long” în dosare adânci precum node_modules. Merge în programele care îl suportă; Git are comutatorul lui.
+Show file extensions|Arată extensiile fișierelor
+File Explorer shows .txt, .js or .exe after each name. Open a new Explorer window or press F5 to see it.|Explorer arată .txt, .js sau .exe după fiecare nume. Deschide o fereastră Explorer nouă sau apasă F5 ca să vezi.
+Safe Gaming|Gaming sigur
+Low-risk gaming defaults and fewer ads. Removes no apps, disables no services.|Setări de joc cu risc mic și mai puține reclame. Nu șterge aplicații, nu dezactivează servicii.
+Aggressive FPS / Ping|FPS / Ping agresiv
+Safe Gaming plus Ultimate power plan, fewer effects and low-latency networking. Uses more power.|Gaming sigur plus planul Ultimate, mai puține efecte și rețea cu latență mică. Consumă mai mult.
+Extreme Debloat|Debloat extrem
+All telemetry, AI and ad hooks off, unused services off, and every app marked Safe removed for all users.|Oprește telemetria, AI-ul, reclamele și serviciile nefolosite și șterge pentru toți utilizatorii fiecare aplicație marcată Sigur.
+Service {} -> {}|Serviciul {} -> {}
+Task {} -> {}|Sarcina {} -> {}
+Service {} -> running|Serviciul {} -> pornit
+{} (process {}) -> normal speed|{} (proces {}) -> viteză normală
+Power plan -> {}|Plan de alimentare -> {}
+Windows feature {} -> off|Funcția Windows {} -> oprită
+not set|nesetat
+Hibernation -> on|Hibernare -> pornită
+OneDrive -> reinstall|OneDrive -> reinstalare
+App {} -> reinstall|Aplicația {} -> reinstalare
+DNS on {} -> automatic|DNS pe {} -> automat
+cannot save snapshot {}: {}|nu se poate salva instantaneul {}: {}
+cannot create {}: {}|nu se poate crea {}: {}
+cannot create {} folder: {}|nu se poate crea dosarul {}: {}
+System Restore is turned off by a Windows policy on this PC|Restaurarea sistemului este oprită de o politică Windows pe acest PC
+could not confirm the restore point|punctul de restaurare nu a putut fi confirmat
+Your temporary files|Fișierele tale temporare
+Only items older than 24 hours, so running installers keep working|Doar elemente mai vechi de 24 de ore, ca instalările în curs să continue
+Windows temporary files|Fișiere temporare Windows
+Only items older than 24 hours|Doar elemente mai vechi de 24 de ore
+Thumbnail & icon cache|Cache de miniaturi și pictograme
+Rebuilt when you open folders. Explorer usually keeps some of these files in use|Se reface când deschizi dosare. Explorer păstrează de obicei unele fișiere în uz
+DirectX & GPU shader cache|Cache de shadere DirectX și GPU
+NVIDIA, AMD, Intel. Games may stutter on their next start while shaders are rebuilt|NVIDIA, AMD, Intel. Jocurile pot sacada la următoarea pornire, cât se refac shaderele
+Google Chrome cache|Cache Google Chrome
+Keeps passwords, history and cookies. Close the browser first for best results|Păstrează parolele, istoricul și cookie-urile. Închide întâi browserul pentru cel mai bun rezultat
+Microsoft Edge cache|Cache Microsoft Edge
+Keeps passwords, history and cookies|Păstrează parolele, istoricul și cookie-urile
+Mozilla Firefox cache|Cache Mozilla Firefox
+Opera GX cache|Cache Opera GX
+Windows Update downloads|Descărcări Windows Update
+Pauses the update service while cleaning. Skipped if an update is waiting for a restart|Oprește temporar serviciul de actualizare. Se sare dacă o actualizare așteaptă repornirea
+Delivery Optimization cache|Cache Delivery Optimization
+Update files kept for sharing. Cleaned by Windows' own command|Fișiere de actualizare păstrate pentru partajare. Curățate cu comanda proprie Windows
+Windows Error Reporting|Raportarea erorilor Windows
+Queued and archived crash reports|Rapoarte de eroare în așteptare și arhivate
+Crash dumps|Fișiere de memorie după erori
+Minidumps, MEMORY.DMP and app dumps. Keep them if you are investigating a crash|Minidump, MEMORY.DMP și cele ale aplicațiilor. Păstrează-le dacă investighezi o eroare
+Rarely worth it: apps start slower until Windows rebuilds it|Rareori merită: aplicațiile pornesc mai încet până îl reface Windows
+Recycle Bin|Coș de reciclare
+Permanently deletes everything in the Recycle Bin of the Windows drive|Șterge definitiv tot ce este în Coșul de reciclare de pe unitatea Windows
+Previous Windows (Windows.old)|Windows anterior (Windows.old)
+Lets you go back to the earlier version. Remove it only with Windows' own cleanup tool|Îți permite să revii la versiunea anterioară. Șterge-l doar cu unealta de curățare Windows
+npm cache|Cache npm
+Downloaded again when you install packages|Se descarcă din nou când instalezi pachete
+Yarn cache|Cache Yarn
+pnpm store|Depozit pnpm
+Projects that are already installed keep working; new installs download again|Proiectele deja instalate merg în continuare; instalările noi descarcă din nou
+pip & uv cache|Cache pip și uv
+Python packages kept for reuse. Your environments are not touched|Pachete Python păstrate pentru refolosire. Mediile tale nu sunt atinse
+Cargo registry|Registru Cargo
+Downloaded crates. The next build needs an internet connection|Crate-uri descărcate. Următoarea compilare are nevoie de internet
+Go build & module cache|Cache de compilare și module Go
+The next build is slower and needs an internet connection|Următoarea compilare este mai lentă și are nevoie de internet
+NuGet packages|Pachete NuGet
+The next restore needs an internet connection|Următorul restore are nevoie de internet
+Gradle caches|Cache-uri Gradle
+The next Android or Java build is much slower. Close Android Studio first|Următoarea compilare Android sau Java este mult mai lentă. Închide întâi Android Studio
+Composer cache|Cache Composer
+PHP packages kept for reuse|Pachete PHP păstrate pentru refolosire
+Docker build cache|Cache de compilare Docker
+Also removes untagged images. Containers, volumes and named images stay. Docker must be running. Its disk file on Windows may not shrink|Șterge și imaginile fără etichetă. Containerele, volumele și imaginile cu nume rămân. Docker trebuie să ruleze. Fișierul lui de disc din Windows s-ar putea să nu se micșoreze
+Other drive|Altă unitate
+Windows memory file|Fișier de memorie Windows
+Previous Windows|Windows anterior
+Installed app|Aplicație instalată
+System|Sistem
+In Recycle Bin|În Coșul de reciclare
+Virtual disk|Disc virtual
+Mailbox|Cutie poștală
+Database|Bază de date
+App data|Date de aplicație
+Game|Joc
+Video|Video
+Archive|Arhivă
+Disk image|Imagine de disc
+Installer|Program de instalare
+Backup|Backup
+AI model|Model AI
+File|Fișier
+the scan stopped unexpectedly|scanarea s-a oprit neașteptat
+access denied|acces refuzat
+already gone|nu mai există
+cancelled; the Recycle Bin cannot hold it|anulat; nu încape în Coșul de reciclare
+Windows left the file in place|Windows a lăsat fișierul pe loc
+in use by another program|folosit de alt program
+the Recycle Bin refused it (code 0x{})|Coșul de reciclare l-a refuzat (cod 0x{})
+Skipped, {}: {}|Sărit, {}: {}
+More skipped items are listed in the cleanup report|Restul elementelor sărite sunt în raportul de curățare
+an update is waiting for a restart; restart Windows first|o actualizare așteaptă repornirea; repornește întâi Windows
+Pausing Windows Update|Se oprește temporar Windows Update
+Windows Update is busy and did not pause|Windows Update este ocupat și nu s-a oprit
+Docker Desktop was not found|Docker Desktop nu a fost găsit
+nothing to remove|nimic de șters
+sign in as {} to empty that Recycle Bin|conectează-te ca {} ca să golești acel Coș de reciclare
+Windows could not empty it (0x{})|Windows nu l-a putut goli (0x{})
+use Windows' own cleanup tool for this|folosește pentru asta unealta de curățare Windows
+refused: not a project's node_modules folder|refuzat: nu este dosarul node_modules al unui proiect
+stopped before it was finished; run npm install in this project|oprit înainte de final; rulează npm install în acest proiect
+some files are still there: {}|unele fișiere sunt încă acolo: {}
+changed since the scan; scan again|s-a schimbat de la scanare; scanează din nou
+refused: protected or linked location {}|refuzat: locație protejată sau legată {}
+the Recycle Bin belongs to another account; use permanent delete|Coșul de reciclare aparține altui cont; folosește ștergerea definitivă
+too big for the Recycle Bin (limit {}); use permanent delete|prea mare pentru Coșul de reciclare (limită {}); folosește ștergerea definitivă
+Nothing was deleted: cannot create the report {}: {}|Nu s-a șters nimic: raportul {} nu poate fi creat: {}
+Cleaning {}|Se curăță {}
+{}: {} files, {} freed|{}: {d} fișiere, {} eliberați
+Deleting {}|Se șterge {}
+Deleted|Șters
+Moved to Recycle Bin|Mutat în Coșul de reciclare
+Deleted: {} ({})|Șters: {} ({})
+Cleanup stopped at your request|Curățarea s-a oprit la cererea ta
+The cleanup report may be incomplete: {}|Raportul de curățare poate fi incomplet: {}
+{}" has a character that folders cannot have|„{}” are un caracter care nu este permis în dosare
+"{}" is not a full path|„{}” nu este o cale completă
+PATH was changed by another program meanwhile. Discard your edits and try again|PATH a fost schimbat între timp de alt program. Renunță la modificări și încearcă din nou
+The system PATH must keep the System32 folder|PATH-ul sistemului trebuie să păstreze dosarul System32
+PATH is too long|PATH este prea lung
+Windows needs this variable|Windows are nevoie de această variabilă
+Looks like a password or key, so it is hidden. Edit it in the Windows dialog|Pare o parolă sau o cheie, așa că este ascunsă. Editeaz-o în fereastra Windows
+Enter a variable name without spaces, = or %|Scrie un nume de variabilă fără spații, = sau %
+PATH has its own editor|PATH are propriul editor
+The value is too long|Valoarea este prea lungă
+{} is a link; WinForge does not write through links|{} este o legătură; WinForge nu scrie prin legături
+cannot start Git: {}|Git nu poate fi pornit: {}
+git config failed with code {}: {}|git config a eșuat cu codul {}: {}
+Git for Windows was not found|Git pentru Windows nu a fost găsit
+no profile folder|dosarul profilului lipsește
+Enter your name|Scrie-ți numele
+Enter a valid email address|Scrie o adresă de email validă
+The branch name can have letters, digits, - and _|Numele ramurii poate avea litere, cifre, - și _
+Git settings|Setări Git
+The key name can have letters, digits, - and _|Numele cheii poate avea litere, cifre, - și _
+A passphrase needs at least 5 characters|Fraza de acces are nevoie de cel puțin 5 caractere
+ssh-keygen was not found. Install Git, or OpenSSH Client in Windows' optional features|ssh-keygen nu a fost găsit. Instalează Git sau OpenSSH Client din funcțiile opționale Windows
+{} already exists. Choose another name|{} există deja. Alege alt nume
+cannot start ssh-keygen: {}|ssh-keygen nu poate fi pornit: {}
+ssh-keygen failed with code {}: {}|ssh-keygen a eșuat cu codul {}: {}
+timed out|a durat prea mult
+cannot start {}: {}|{} nu poate fi pornit: {}
+{} exited with code {}: {}|{} s-a încheiat cu codul {}: {}
+PowerShell exited with code {}: {}|PowerShell s-a încheiat cu codul {}: {}
+cannot start DISM: {}|DISM nu poate fi pornit: {}
+DISM exited with code {}: {}|DISM s-a încheiat cu codul {}: {}
+restart Windows, then install it again|repornește Windows, apoi instalează din nou
+no package with this ID was found|nu există niciun pachet cu acest ID
+no installer fits this PC|nicio variantă nu se potrivește acestui PC
+winget's package list is missing or damaged; use Repair winget|lista de pachete winget lipsește sau este defectă; folosește Repară winget
+the download failed; check your connection|descărcarea a eșuat; verifică conexiunea
+the installer failed its hash check, so it was not run|programul de instalare nu a trecut verificarea de integritate, așa că nu a fost rulat
+the app is running; close it and try again|aplicația rulează; închide-o și încearcă din nou
+another installation is in progress; try again later|altă instalare este în curs; încearcă mai târziu
+not enough disk space|spațiu insuficient pe disc
+no internet connection|fără conexiune la internet
+the installation was cancelled|instalarea a fost anulată
+blocked by your organization's policy|blocat de politica organizației tale
+several versions are installed; use Settings > Apps|sunt instalate mai multe versiuni; folosește Setări > Aplicații
+the installer reported an error; see the log above|programul de instalare a raportat o eroare; vezi jurnalul de mai sus
+Windows and other apps need it|Windows și alte aplicații au nevoie de ea
+not a valid package ID|nu este un ID de pachet valid
+cannot start winget: {}|winget nu poate fi pornit: {}
+winget list failed (0x{})|winget list a eșuat (0x{})
+{} is not on PATH|{} nu este în PATH
+{} does not start: {}|{} nu pornește: {}
+{} was found at {} but exited with code {}: {}|{} a fost găsit la {}, dar s-a încheiat cu codul {}: {}
+no IPv4 address|fără adresă IPv4
+name not found|nume negăsit
+not a valid address|adresă nevalidă
+ping is not available|ping nu este disponibil
+no reply|niciun răspuns
+Benchmark cancelled|Test anulat
+cannot save {}: {}|nu se poate salva {}: {}
+In use now|Folosit acum
+Custom|Propriu
+DNS test cancelled|Testul DNS a fost anulat
+{} cannot be a DNS server|{} nu poate fi server DNS
+{} is not an IP address|{} nu este o adresă IP
+Enter one or two DNS server addresses|Scrie una sau două adrese de servere DNS
+Automatic (router / ISP)|Automat (router / furnizor)
+Removes manual DNS servers|Elimină serverele DNS manuale
+1.1.1.1 - fast, no filtering|1.1.1.1 - rapid, fără filtrare
+8.8.8.8 - no filtering|8.8.8.8 - fără filtrare
+9.9.9.9 - blocks malware domains|9.9.9.9 - blochează domenii cu malware
+94.140.14.14 - blocks ads and trackers|94.140.14.14 - blochează reclame și urmărire
+Registry|Registru
+Run once|O singură dată
+Startup folder|Dosar de pornire
+Service|Serviciu
+Scheduled task|Sarcină programată
+{} is locked: {}|{} este blocat: {}
+{} removes itself after running|{} se elimină singur după rulare
+crash report|raport de eroare
+Telemetry|Telemetrie
+Updater|Actualizare
+runs once and then removes itself|rulează o dată și apoi se elimină singur
+security software|program de securitate
+part of Windows|parte din Windows
+cannot read the task list: {}|lista de sarcini nu poate fi citită: {}
+the device does not report which interrupt modes it supports|dispozitivul nu spune ce moduri de întrerupere suportă
+this hardware does not support MSI|acest hardware nu suportă MSI
+this hardware works only with MSI|acest hardware merge doar cu MSI
+MSI mode {} for {}|Mod MSI {} pentru {}
+access denied or already closed|acces refuzat sau deja închis
+Gaming session|Sesiune de joc
+System-wide timer requests {}|Cereri de temporizator la nivel de sistem: {}
+Desktop / Coding profile|Profil Desktop / Programare
+Gaming profile|Profil Jocuri
+Enhance pointer precision {}|Mărire precizie indicator: {}
+Sticky Keys & Filter Keys {}|Sticky Keys și Filter Keys: {}
+Keyboard repeat: delay {}, rate {}|Repetare tastatură: întârziere {}, viteză {}
+task scan failed|citirea sarcinilor a eșuat
+Scheduled tasks are missing from the list: {}|Sarcinile programate lipsesc din listă: {}
+this is WinForge|acesta este WinForge
+shared by several services|folosit de mai multe servicii
+it has already closed, or Windows protects it|s-a închis deja sau Windows îl protejează
+it has already closed|s-a închis deja
+locked: {}|blocat: {}
+it did not close in time|nu s-a închis la timp
+Language|Limba
+Theme|Tema
+Your choice could not be saved: {}|Alegerea ta nu a putut fi salvată: {}
+This is not a WinForge setup file|Acesta nu este un fișier de configurație WinForge
+This file was made by a newer WinForge|Fișierul a fost făcut de o versiune WinForge mai nouă
+cannot write {}: {}|nu se poate scrie {}: {}
+Unknown CPU|Procesor necunoscut
+Balanced|Echilibrat
+High performance|Performanță ridicată
+could not read the active power plan|planul de alimentare activ nu a putut fi citit
+OneDriveSetup.exe is not in the Windows folder; remove OneDrive in Settings > Apps instead|OneDriveSetup.exe nu este în dosarul Windows; dezinstalează OneDrive din Setări > Aplicații
+unreadable ({})|imposibil de citit ({})
+Windows feature {}|Funcția Windows {}
+on, after a restart|pornită, după repornire
+Service {}|Serviciul {}
+disabled, stopped|dezactivat, oprit
+auto, from the next restart|automat, de la următoarea repornire
+Task {}|Sarcina {}
+stopped for this session|oprit pentru această sesiune
+{} (process {})|{} (proces {})
+normal speed|viteză normală
+lowest priority, efficiency mode|prioritate minimă, mod eficient
+Active power plan|Plan de alimentare activ
+Hibernation|Hibernare
+App package {}|Pachet de aplicație {}
+removed for all users, not added for new accounts|șters pentru toți utilizatorii, neadăugat la conturi noi
+removed for this user|șters pentru acest utilizator
+automatic (DHCP)|automat (DHCP)
+DNS on {}|DNS pe {}
+Windows protects this setting. Remove 'Widgets platform' from the app list on this page instead|Windows protejează această setare. Șterge în schimb „Platforma Widgets” din lista de aplicații de pe această pagină
+Windows protects this setting and refused the change ({}\{})|Windows protejează această setare și a refuzat modificarea ({}\{})
+{} is disabled but still running until restart ({})|{} este dezactivat, dar rulează până la repornire ({})
+this PC does not offer the {} plan ({})|acest PC nu oferă planul {} ({})
+OneDrive is installed per user; sign in with an administrator account to remove it|OneDrive este instalat pe utilizator; conectează-te cu un cont de administrator ca să îl ștergi
+OneDrive is backing up {}. Turn off folder backup in OneDrive settings first, or those files would seem to vanish|OneDrive face backup pentru {}. Oprește întâi backupul de dosare din setările OneDrive, altfel fișierele ar părea că dispar
+OneDriveSetup exited with code {}: {}|OneDriveSetup s-a încheiat cu codul {}: {}
+{}: sign in as {} and reinstall it from the Store|{}: conectează-te ca {} și reinstalează din Store
+{} is no longer on this PC; reinstall it from the Microsoft Store ({})|{} nu mai este pe acest PC; reinstalează din Microsoft Store ({})
+{}: Store reinstall failed with code 0x{}: {}|{}: reinstalarea din Store a eșuat cu codul 0x{}: {}
+internal error; the job stopped early|eroare internă; operația s-a oprit mai devreme
+Preview mode: restart as administrator to make changes|Mod previzualizare: repornește ca administrator ca să faci modificări
+Comparing with this PC|Se compară cu acest PC
+Creating restore point|Se creează punctul de restaurare
+Restore point #{} created|Punctul de restaurare #{} a fost creat
+Measuring latency|Se măsoară latența
+Latency benchmark finished|Testul de latență s-a încheiat
+Timing DNS servers|Se măsoară serverele DNS
+DNS {} ({}): median {} ms, {} of {} answered|DNS {} ({}): mediană {} ms, {} din {} răspunsuri
+DNS test finished|Testul DNS s-a încheiat
+Reading PATH, Git and ports|Se citesc PATH, Git și porturile
+Stopping {}|Se oprește {}
+{} (process {}) was stopped|{} (proces {}) a fost oprit
+Creating the SSH key|Se creează cheia SSH
+SSH key created: {}|Cheie SSH creată: {}
+Repairing winget|Se repară winget
+App Installer registered again|App Installer a fost înregistrat din nou
+Automatic repair failed. Install 'App Installer' from the Microsoft Store. {}|Repararea automată a eșuat. Instalează „App Installer” din Microsoft Store. {}
+winget is not available|winget nu este disponibil
+Resetting winget sources|Se resetează sursele winget
+winget {} failed (0x{})|winget {} a eșuat (0x{})
+winget sources reset|Sursele winget au fost resetate
+Scanning the drive|Se scanează unitatea
+Drive scan {}: {} large files, {} folders unreadable|Scanarea unității {}: {d} fișiere mari, {d} dosare necitite
+stopped early|s-a oprit mai devreme
+{} files deleted, {} freed|{d} fișiere șterse, {} eliberați
+{} files moved to the Recycle Bin|{d} fișiere mutate în Coșul de reciclare
+DNS cache flushed|Memoria DNS a fost golită
+cannot save the Winsock catalog: {}|catalogul Winsock nu poate fi salvat: {}
+Earlier Winsock catalog listed in {}|Catalogul Winsock anterior este listat în {}
+Winsock reset. Restart Windows to finish|Winsock a fost resetat. Repornește Windows ca să termini
+Cannot list installed apps: {}|Aplicațiile instalate nu pot fi listate: {}
+Scanning this PC|Se scanează acest PC
+Cannot list Store apps: {}|Aplicațiile Store nu pot fi listate: {}
+Scan finished: {} Store packages, winget {}|Scanare încheiată: {d} pachete Store, winget {}
+not found|negăsit
+VBS running, Memory Integrity on|VBS rulează, Integritatea memoriei pornită
+VBS running, Memory Integrity off|VBS rulează, Integritatea memoriei oprită
+VBS not running|VBS nu rulează
+Nothing was changed: the restore point you asked for failed ({}). Untick it to continue with the snapshot alone.|Nu s-a modificat nimic: punctul de restaurare cerut a eșuat ({}). Debifează-l ca să continui doar cu instantaneul.
+No restore point requested; the snapshot can undo the changes|Niciun punct de restaurare cerut; instantaneul poate anula modificările
+Exporting registry backup|Se exportă registrul
+Nothing was changed: the registry backup failed ({})|Nu s-a modificat nimic: exportul registrului a eșuat ({})
+Registry backup saved in {}|Copia registrului este salvată în {}
+Stopped at your request; finished changes can be undone|Oprit la cererea ta; modificările făcute se pot anula
+Undo file saved: {}|Fișier de anulare salvat: {}
+{}: {} changes made, {} failed; details are in the log|{}: {} modificări făcute, {} eșuate; detaliile sunt în jurnal
+{}: nothing to change|{}: nimic de modificat
+{}: done|{}: gata
+Reading startup, GPU and input settings|Se citesc pornirea, placa video și setările de intrare
+Restore stopped at your request|Restaurarea s-a oprit la cererea ta
+Restoring {}|Se restaurează {}
+Restored {}|Restaurat {}
+This snapshot belongs to {}; sign in as that user to restore it|Acest instantaneu aparține lui {}; conectează-te cu acel utilizator ca să îl restaurezi
+winget is not available; use Repair winget first|winget nu este disponibil; folosește întâi Repară winget
+Queue stopped at your request|Lista s-a oprit la cererea ta
+not started|neînceput
+Installing|Se instalează
+Updating|Se actualizează
+Uninstalling|Se dezinstalează
+{}: the uninstaller finished, but winget still lists it|{}: dezinstalarea s-a încheiat, dar winget încă o listează
+Still listed; a restart may be needed|Încă listată; poate fi nevoie de o repornire
+{}: uninstalled|{}: dezinstalată
+Uninstalled|Dezinstalată
+Already up to date|Deja la zi
+Installed, restart needed|Instalată, necesită repornire
+{}: winget reports success but does not list it yet|{}: winget raportează succes, dar încă nu o listează
+{}, not confirmed|{}, neconfirmat
+PATH check: {}|Verificare PATH: {}
+{}, on PATH|{}, în PATH
+{}, but {} not usable from PATH|{}, dar {} nu se poate folosi din PATH
+Languages & runtimes|Limbaje și runtime
+Web & frontend|Web și frontend
+Editors & IDEs|Editoare și IDE-uri
+Terminals & shells|Terminale și shell-uri
+Command-line tools|Unelte de comandă
+Git & diff|Git și diff
+Databases|Baze de date
+Database tools|Unelte baze de date
+Containers & Kubernetes|Containere, Kubernetes
+Cloud & servers|Cloud și servere
+APIs & testing|API-uri și testare
+Code quality & security|Calitate și securitate
+Build & debug|Build și depanare
+Mobile, games, IoT|Mobil, jocuri, IoT
+AI & data science|AI și știința datelor
+Design & docs|Design și documente
+Browsers|Browsere
+Communication|Comunicare
+Utilities|Utilitare
+Includes pip and the py launcher|Include pip și lansatorul py
+For packages that do not support 3.14 yet|Pentru pachete care nu suportă încă 3.14
+Fast Python package and project manager|Manager rapid de pachete și proiecte Python
+Python environments for data science|Medii Python pentru știința datelor
+Needs the Visual Studio C++ Build Tools to link programs|Are nevoie de Visual Studio C++ Build Tools ca să lege programe
+C#, F# and ASP.NET Core|C#, F# și ASP.NET Core
+For projects that still target .NET 8|Pentru proiecte care folosesc încă .NET 8
+OpenJDK by Eclipse Adoptium|OpenJDK de la Eclipse Adoptium
+OpenJDK build used on AWS|Varianta OpenJDK folosită pe AWS
+Install Erlang/OTP too|Instalează și Erlang/OTP
+Needs the Visual Studio C++ Build Tools|Are nevoie de Visual Studio C++ Build Tools
+Installs and updates Julia versions|Instalează și actualizează versiuni Julia
+Statistics and data analysis|Statistică și analiză de date
+Editor for R; install R too|Editor pentru R; instalează și R
+Compiles and runs Scala; fetches what it needs|Compilează și rulează Scala; descarcă ce îi trebuie
+Installs GHC and builds Haskell projects|Instalează GHC și compilează proiecte Haskell
+Install a JDK too|Instalează și un JDK
+Clojure for scripts|Clojure pentru scripturi
+Package manager for Python and other languages|Manager de pachete pentru Python și alte limbaje
+To run web apps without the SDK|Pentru aplicații web fără SDK
+Includes npm. Choose this or fnm / NVM, not all|Include npm. Alege asta sau fnm / NVM, nu toate
+Newest features. Replaces the LTS version|Cele mai noi funcții. Înlocuiește versiunea LTS
+Fast Node.js version manager|Manager rapid de versiuni Node.js
+Switch between Node.js versions|Comută între versiuni Node.js
+Pins Node.js and tools per project|Fixează Node.js și uneltele pe proiect
+Fast package manager; install Node.js too|Manager rapid de pachete; instalează și Node.js
+Package manager; install Node.js too|Manager de pachete; instalează și Node.js
+JavaScript runtime, bundler and package manager|Runtime JavaScript, bundler și manager de pachete
+Secure JavaScript and TypeScript runtime|Runtime sigur pentru JavaScript și TypeScript
+Static site generator|Generator de site-uri statice
+Formatter and linter for web projects|Formatare și verificare pentru proiecte web
+Interface design|Design de interfețe
+Early web platform features|Funcții web în avanpremieră
+Extra tools for CSS and layout|Unelte în plus pentru CSS și layout
+Preview a site on many screen sizes at once|Vezi un site pe mai multe ecrane deodată
+PHP and Laravel without setup|PHP și Laravel fără configurare
+Runs WebAssembly outside the browser|Rulează WebAssembly în afara browserului
+Daily preview builds|Versiuni zilnice de test
+VS Code without Microsoft telemetry|VS Code fără telemetria Microsoft
+AI code editor based on VS Code|Editor AI bazat pe VS Code
+Fast native editor|Editor nativ rapid
+.NET and C++ IDE. Add workloads in its installer afterwards|IDE .NET și C++. Adaugă apoi componente în instalatorul lui
+Add workloads in its installer afterwards|Adaugă apoi componente în instalatorul lui
+Installs and updates all JetBrains IDEs|Instalează și actualizează toate IDE-urile JetBrains
+Java and Kotlin|Java și Kotlin
+Python|Python
+JavaScript and TypeScript|JavaScript și TypeScript
+PHP. Paid after a trial|PHP. Cu plată după perioada de probă
+.NET and game development|.NET și dezvoltare de jocuri
+Go. Paid after a trial|Go. Cu plată după perioada de probă
+C and C++|C și C++
+Rust|Rust
+Ruby|Ruby
+Free to evaluate; licence needed for continued use|Gratuit la evaluare; licență pentru folosire continuă
+Small terminal editor|Editor mic de terminal
+AI code editor by Google|Editor AI de la Google
+AI code editor by Amazon|Editor AI de la Amazon
+Work on a remote machine|Lucrezi pe un PC la distanță
+Java and Spring Boot|Java și Spring Boot
+Lightweight IDE|IDE ușor
+C and C++, compiler included|C și C++, cu compilator inclus
+C++ and Qt|C++ și Qt
+Python for data science|Python pentru știința datelor
+Python for beginners|Python pentru începători
+C# scratchpad and database queries|Teste C# și interogări în baze de date
+Included with Windows 11|Inclus în Windows 11
+Installs beside Windows PowerShell 5.1|Se instalează lângă Windows PowerShell 5.1
+Terminal with AI help; needs an account for some features|Terminal cu ajutor AI; unele funcții cer cont
+SSH, serial and local shells|SSH, serial și shell-uri locale
+SSH, X11 and SFTP|SSH, X11 și SFTP
+SSH and serial client|Client SSH și serial
+SSH client with sync|Client SSH cu sincronizare
+Shell that works with structured data|Shell care lucrează cu date structurate
+Prompt themes; add it to your PowerShell profile|Teme de prompt; adaugă-l în profilul PowerShell
+Prompt for any shell; add it to your profile|Prompt pentru orice shell; adaugă-l în profil
+Better editing and history in cmd|Editare și istoric mai bune în cmd
+Unix tools and GCC for Windows|Unelte Unix și GCC pentru Windows
+Runs Linux. Install a distribution afterwards|Rulează Linux. Instalează apoi o distribuție
+Install WSL first|Instalează întâi WSL
+sudo for Windows|sudo pentru Windows
+Font with icons for prompts|Font cu pictograme pentru prompturi
+Splits and tabs inside the terminal|Panouri și file în terminal
+tmux for PowerShell|tmux pentru PowerShell
+Two-panel file manager|Manager de fișiere cu două panouri
+Serial and SSH|Serial și SSH
+Newer than the one in Windows|Mai nou decât cel din Windows
+Manages SSH, Docker and Kubernetes connections|Gestionează conexiuni SSH, Docker și Kubernetes
+RDP, SSH and VNC in tabs|RDP, SSH și VNC în file
+Ubuntu virtual machines|Mașini virtuale Ubuntu
+Very fast text search|Căutare foarte rapidă în text
+Simple, fast file search|Căutare simplă și rapidă de fișiere
+cat with syntax colours|cat cu sintaxă colorată
+Command benchmarks|Măsoară viteza comenzilor
+Fuzzy finder|Căutare aproximativă
+Smarter cd|cd mai inteligent
+Modern ls|ls modern
+Query JSON|Interoghează JSON
+Query YAML|Interoghează YAML
+Parallel downloads|Descărcări paralele
+Sync with cloud storage|Sincronizare cu stocarea în cloud
+Terminal file manager|Manager de fișiere în terminal
+System monitor|Monitor de sistem
+Short examples for commands|Exemple scurte pentru comenzi
+Command runner|Rulează comenzi de proiect
+Task runner|Rulează sarcini
+Manages versions of many languages|Gestionează versiuni pentru multe limbaje
+Converts documents|Convertește documente
+Audio and video conversion|Conversie audio și video
+Image conversion|Conversie de imagini
+Process Explorer, Procmon and more|Process Explorer, Procmon și altele
+ls with icons|ls cu pictograme
+Browse folder trees|Navighează prin arbori de dosare
+What fills a folder|Ce umple un dosar
+Free space on all drives|Spațiu liber pe toate unitățile
+Read Markdown in the terminal|Citește Markdown în terminal
+Searchable shell history|Istoric de shell cu căutare
+Command completion for many tools|Completare de comenzi pentru multe unelte
+System summary|Rezumatul sistemului
+Log file viewer|Vizualizator de jurnale
+Build tool using Go|Unealtă de build scrisă în Go
+Large files in Git|Fișiere mari în Git
+Free for public repositories|Gratuit pentru depozite publice
+Free to evaluate|Gratuit la evaluare
+Git in the Explorer menu|Git în meniul Explorer
+Git in the terminal|Git în terminal
+Readable diffs|Diff-uri ușor de citit
+Compare files and folders|Compară fișiere și dosare
+Paid after a trial|Cu plată după perioada de probă
+Paid for commercial use|Cu plată pentru uz comercial
+Creates changelogs|Creează liste de modificări
+Runs as a service. Set your own password afterwards|Rulează ca serviciu. Setează apoi propria parolă
+Finish setup in MySQL Configurator|Termină configurarea în MySQL Configurator
+Runs as a service|Rulează ca serviciu
+Free for development, not production|Gratuit pentru dezvoltare, nu pentru producție
+Free, up to 10 GB per database|Gratuit, până la 10 GB pe bază de date
+Command-line shell|Shell în linia de comandă
+Redis-compatible, for development|Compatibil Redis, pentru dezvoltare
+Analytics on local files|Analize pe fișiere locale
+Graph database|Bază de date de tip graf
+Apache, MariaDB and PHP together. For development only|Apache, MariaDB și PHP împreună. Doar pentru dezvoltare
+Local PHP, Node.js and database stack|Mediu local PHP, Node.js și baze de date
+Time series|Serii de timp
+Key-value store|Depozit cheie-valoare
+Works with almost every database|Merge cu aproape orice bază de date
+For PostgreSQL|Pentru PostgreSQL
+MySQL, MariaDB, PostgreSQL and SQL Server|MySQL, MariaDB, PostgreSQL și SQL Server
+mongodump, mongorestore and more|mongodump, mongorestore și altele
+SQL Server from the command line|SQL Server din linia de comandă
+Free version has limits|Versiunea gratuită are limite
+For MongoDB|Pentru MongoDB
+Database migrations; install a JDK too|Migrări de baze de date; instalează și un JDK
+Database migrations|Migrări de baze de date
+Apache Kafka from the command line|Apache Kafka din linia de comandă
+Needs WSL 2. Paid for larger companies|Are nevoie de WSL 2. Cu plată pentru firme mari
+Free alternative to Docker Desktop|Alternativă gratuită la Docker Desktop
+Containers without a background service|Containere fără serviciu în fundal
+Kubernetes packages|Pachete Kubernetes
+Local Kubernetes|Kubernetes local
+Kubernetes in Docker|Kubernetes în Docker
+Lightweight Kubernetes in Docker|Kubernetes ușor în Docker
+Kubernetes in the terminal|Kubernetes în terminal
+Kubernetes desktop app|Aplicație desktop pentru Kubernetes
+Open-source Kubernetes desktop app|Aplicație open-source pentru Kubernetes
+Docker in the terminal|Docker în terminal
+Inspect image layers|Inspectează straturile imaginilor
+Free Kubernetes desktop app|Aplicație gratuită pentru Kubernetes
+GitOps for Kubernetes|GitOps pentru Kubernetes
+Follow logs of many pods|Urmărește jurnalele mai multor poduri
+Docker Compose to Kubernetes|Din Docker Compose în Kubernetes
+Amazon EKS clusters|Clustere Amazon EKS
+OIDC sign-in for kubectl|Autentificare OIDC pentru kubectl
+Dev containers on any backend|Containere de dezvoltare oriunde
+Pipelines in code|Pipeline-uri în cod
+Build images without a Dockerfile|Construiește imagini fără Dockerfile
+Open-source fork of Terraform|Variantă open-source a Terraform
+Cloudflare Tunnel|Tunel Cloudflare
+Share a local server; needs an account|Partajează un server local; cere cont
+Virtual machines|Mașini virtuale
+SFTP and S3 client|Client SFTP și S3
+Private network between devices|Rețea privată între dispozitive
+Workflow engine with a local server|Motor de workflow cu server local
+Emulates other machines|Emulează alte mașini
+FTP, SFTP and cloud storage|FTP, SFTP și stocare în cloud
+API client that keeps files in your project|Client API care ține fișierele în proiect
+Fast HTTP requests from the terminal|Cereri HTTP rapide din terminal
+Load testing|Teste de încărcare
+Web server with automatic HTTPS|Server web cu HTTPS automat
+Trusted HTTPS certificates for localhost|Certificate HTTPS de încredere pentru localhost
+HTTP debugging proxy|Proxy de depanare HTTP
+Packet capture. Install Npcap separately|Captură de pachete. Instalează separat Npcap
+Scan only networks you are allowed to|Scanează doar rețele unde ai permisiune
+HTTP tests in plain text|Teste HTTP în text simplu
+SOAP and REST testing|Teste SOAP și REST
+Load testing; install a JDK too|Teste de încărcare; instalează și un JDK
+Catches test mail|Prinde mailurile de test
+HTTP debugging proxy. Paid after a trial|Proxy de depanare HTTP. Cu plată după probă
+MQTT client|Client MQTT
+Python linter and formatter|Verificare și formatare Python
+Go linters|Verificatoare Go
+Publish Go projects|Publică proiecte Go
+Finds bugs in shell scripts|Găsește erori în scripturi shell
+Formats shell scripts|Formatează scripturi shell
+Checks Dockerfiles|Verifică Dockerfile-uri
+Checks GitHub Actions|Verifică GitHub Actions
+Run GitHub Actions locally; needs Docker|Rulează GitHub Actions local; cere Docker
+Code formatter|Formatare de cod
+C and C++ analysis|Analiză C și C++
+Rust language server|Server de limbaj pentru Rust
+Finds secrets in Git|Găsește secrete în Git
+Scans images and code for known flaws|Caută vulnerabilități în imagini și cod
+Encrypted settings files|Fișiere de setări criptate
+File encryption|Criptare de fișiere
+Secrets manager|Manager de secrete
+Sign commits, encrypt files and mail|Semnează commit-uri, criptează fișiere și mailuri
+Test only sites you are allowed to|Testează doar site-uri unde ai permisiune
+MSVC compiler and Windows SDK. Several GB; can take 10-30 minutes|Compilator MSVC și Windows SDK. Câțiva GB; poate dura 10-30 de minute
+Not added to PATH by its installer; add C:\Program Files\LLVM\bin yourself|Nu se adaugă singur în PATH; adaugă tu C:\Program Files\LLVM\bin
+Compiler cache|Cache de compilare
+Assembler|Asamblor
+C and C++ packages|Pachete C și C++
+Create installers|Creează programe de instalare
+Debugger|Depanator
+.NET decompiler|Decompilator .NET
+Shows which DLLs a program needs|Arată ce DLL-uri cere un program
+C and C++ language server|Server de limbaj C și C++
+Documentation from source code|Documentație din codul sursă
+.NET and Windows performance|Performanță .NET și Windows
+Frame profiler|Profiler de cadre
+Several GB|Câțiva GB
+adb and fastboot|adb și fastboot
+Show and control an Android phone|Arată și controlează un telefon Android
+Installs Unity editors|Instalează editoare Unity
+For C#; install the .NET SDK too|Pentru C#; instalează și .NET SDK
+For Unreal Engine|Pentru Unreal Engine
+3D modelling|Modelare 3D
+Graphics debugger|Depanator grafic
+2D level editor|Editor de niveluri 2D
+Sound editing|Editare de sunet
+Circuit boards|Plăci de circuite
+3D CAD|CAD 3D
+Creative coding|Programare creativă
+AI assistant|Asistent AI
+AI coding agent in the terminal|Agent AI de programare în terminal
+Run language models on this PC|Rulează modele de limbaj pe acest PC
+NVIDIA cards only. Several GB|Doar plăci NVIDIA. Câțiva GB
+AI coding agent by Google|Agent AI de programare de la Google
+Chat with local and online models|Chat cu modele locale și online
+Image generation on this PC|Generare de imagini pe acest PC
+Visual data mining|Analiză vizuală de date
+Notes in Markdown files|Notițe în fișiere Markdown
+Diagrams|Diagrame
+Vector graphics|Grafică vectorială
+Photo editing|Editare foto
+Drawing|Desen
+Recording and streaming|Înregistrare și streaming
+Offline documentation|Documentație offline
+Converters, formatters and generators|Convertoare, formatoare și generatoare
+Screenshots and recording|Capturi de ecran și înregistrare
+Markdown editor. Paid after a trial|Editor Markdown. Cu plată după probă
+Issue tracking|Urmărirea sarcinilor
+Usually included with Windows|De obicei inclus în Windows
+Unofficial build|Versiune neoficială
+Mail|Mail
+Matrix chat|Chat Matrix
+Instant file search|Căutare instantanee de fișiere
+Password manager|Manager de parole
+Offline password manager|Manager de parole offline
+Paid password manager|Manager de parole cu plată
+Keyboard automation|Automatizare de tastatură
+Search and start anything|Caută și pornește orice
+Clipboard history|Istoric clipboard
+What fills the drive|Ce umple discul
+Bootable USB drives|Unități USB bootabile
+USB drive with many ISOs|Unitate USB cu mai multe ISO-uri
+Tiling window manager|Aranjează ferestrele automat
+Needed by many programs|Necesar pentru multe programe
+To run .NET apps|Ca să rulezi aplicații .NET
+Drive health|Starea discurilor
+Sensors|Senzori
+Graphical front end for winget and others|Interfață grafică pentru winget și altele
+Deleted {} files, freed {}, skipped {}|{d} fișiere șterse, {} eliberați, {} sărite
+Calculator|Calculator
+3D Viewer|3D Viewer
+Bing Search|Bing Search
+Clipchamp|Clipchamp
+Copilot|Copilot
+Cortana|Cortana
+DevOps|DevOps
+Energy-Efficient / Green Ethernet|Energy-Efficient / Green Ethernet
+Feedback Hub|Feedback Hub
+Media Player|Media Player
+Microsoft 365 Copilot (Office hub)|Microsoft 365 Copilot (Office hub)
+Microsoft Store|Microsoft Store
+Microsoft Teams|Microsoft Teams
+Microsoft To Do|Microsoft To Do
+Mixed Reality Portal|Mixed Reality Portal
+Notepad|Notepad
+Paint|Paint
+Power Automate|Power Automate
+Prefetch|Prefetch
+Skype|Skype
+Solitaire Collection|Solitaire Collection
+Windows Hypervisor Platform|Windows Hypervisor Platform
+Windows Sandbox|Windows Sandbox
+Xbox|Xbox
+Xbox Game Bar|Xbox Game Bar
+Administrator|Administrator
+winget did not answer, so this list may be incomplete.|winget nu a răspuns, așa că lista poate fi incompletă.
+Try again|Încearcă din nou
+Type|Tip
+Search variables|Caută variabile
+Interrupt moderation {}|Moderarea întreruperilor: {}
+RSS {}, Interrupt moderation {}|RSS {}, moderarea întreruperilor: {}

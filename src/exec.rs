@@ -136,6 +136,16 @@ fn stream_limited<S: AsRef<OsStr>>(
     Ok(child.wait()?.code().unwrap_or(-1))
 }
 
+/// Like `run`, but gives up after `max`, for tools that wait on a background program.
+pub fn run_limited<S: AsRef<OsStr>>(exe: &Path, args: &[S], max: Duration, cancel: &AtomicBool) -> io::Result<(i32, String)> {
+    let mut out = String::new();
+    let code = stream_limited(exe, args, None, Some((max, cancel)), &mut |l| {
+        out.push_str(l);
+        out.push('\n');
+    })?;
+    Ok((code, out))
+}
+
 /// Run a process and capture the merged output.
 pub fn run<S: AsRef<OsStr>>(exe: &Path, args: &[S]) -> io::Result<(i32, String)> {
     let mut out = String::new();

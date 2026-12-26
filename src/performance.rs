@@ -125,7 +125,7 @@ const SECURITY: &[&str] = &[
     "trend micro", "webroot", "carbon black", "checkpoint", "check point", "zscaler", "bitlocker",
 ];
 
-fn security(text: &str) -> bool {
+pub fn security(text: &str) -> bool {
     let t = text.to_lowercase();
     SECURITY.iter().any(|s| t.contains(s))
 }
