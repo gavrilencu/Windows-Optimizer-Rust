@@ -263,6 +263,10 @@ pub fn name(s: impl Into<String>, size: f32) -> RichText {
     RichText::new(s).font(FontId::new(size, named("bold")))
 }
 
+pub fn bold_font(size: f32) -> FontId {
+    FontId::new(size, named("bold"))
+}
+
 pub fn display(s: impl AsRef<str>, size: f32) -> RichText {
     rich(s).font(FontId::new(size, named("display")))
 }

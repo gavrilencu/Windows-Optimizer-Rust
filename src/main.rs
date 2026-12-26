@@ -15,9 +15,11 @@ mod ports;
 mod prefs;
 mod reg;
 mod setup_file;
+mod style;
 mod sysinfo;
 mod tweaks;
 mod ui;
+mod walls;
 mod worker;
 
 use std::sync::Arc;

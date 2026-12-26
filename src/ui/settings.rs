@@ -264,6 +264,14 @@ impl App {
                 }, |ui| self.setup_buttons(ui));
             });
 
+            section(ui, "Dashboard");
+            theme::list(ui, |ui| {
+                theme::row(ui, Icon::Sparkle, 60.0, |ui| {
+                    ui.label(bold("3D animation", 14.0));
+                    para(ui, muted("Moves only while this window is in front. Uses the graphics card a little."));
+                }, |ui| { toggle(ui, &mut self.prefs.motion, "3D animation"); });
+            });
+
             section(ui, "After a Windows update");
             theme::list(ui, |ui| {
                 let n = self.prefs.ignored.len();

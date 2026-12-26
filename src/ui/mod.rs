@@ -9,13 +9,16 @@ mod lab;
 mod lang;
 mod logs;
 mod performance;
+mod scene;
 mod settings;
 mod storage;
+mod style;
 #[cfg(test)]
 mod tests;
 pub mod theme;
 mod titlebar;
 mod tweaks;
+mod walls;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -39,6 +42,7 @@ pub enum Tab {
     Debloat,
     System,
     Performance,
+    Style,
     Network,
     Lab,
     Installer,
@@ -50,11 +54,12 @@ pub enum Tab {
 
 impl Tab {
     /// Tab, command-line name, title, icon and what the page is for.
-    const ALL: [(Tab, &'static str, &'static str, Icon, &'static str); 11] = [
+    const ALL: [(Tab, &'static str, &'static str, Icon, &'static str); 12] = [
         (Tab::Dashboard, "dashboard", "Dashboard", Icon::Home, "This PC at a glance, and presets to start from"),
         (Tab::Debloat, "debloat", "Debloat & Apps", Icon::Broom, "Remove preinstalled apps, telemetry and promotions"),
         (Tab::System, "system", "FPS & System", Icon::Gauge, "Gaming, power and background settings"),
         (Tab::Performance, "performance", "Performance & Input", Icon::KeyboardMouse, "Startup programs, graphics drivers, gaming session, mouse and keyboard"),
+        (Tab::Style, "style", "Windows Style", Icon::PaintBrush, "Themes, colours, wallpaper, taskbar and File Explorer"),
         (Tab::Network, "network", "Network Tweaks", Icon::Router, "Adapter and TCP settings that reduce delay inside this PC"),
         (Tab::Lab, "lab", "Network & Ping Lab", Icon::Pulse, "Measure latency before and after, and find the fastest DNS"),
         (Tab::Installer, "installer", "Dev & App Installer", Icon::Apps, "Install, update and remove apps with winget"),
@@ -119,6 +124,8 @@ pub struct App {
     prefs: Prefs,
     setup: settings::SetupUi,
     dev: dev::Dev,
+    style: style::StylePage,
+    hero: dashboard::Hero,
     perf: performance::Perf,
     lab: lab::Lab,
     /// Results for the exported report.
@@ -175,6 +182,8 @@ impl App {
             prefs: Prefs::load(&env),
             setup: Default::default(),
             dev: Default::default(),
+            style: Default::default(),
+            hero: dashboard::Hero::new(cc),
             perf: Default::default(),
             bench_log: worker::Benchmarks { baseline: saved.baseline.clone(), ..Default::default() },
             lab: lab::Lab::new(saved),
@@ -382,7 +391,9 @@ impl App {
             let w = ui.available_width();
             let r = ui
                 .scope(|ui| {
-                    ui.spacing_mut().button_padding.x = (w - 134.0).max(8.0) / 2.0;
+                    // Stretch the button over the sidebar, whatever the language.
+                    let text = ui.painter().layout_no_wrap(theme::tr("Restart as admin").into_owned(), theme::bold_font(14.0), Color32::WHITE);
+                    ui.spacing_mut().button_padding.x = (w - 27.0 - text.size().x).max(8.0) / 2.0;
                     button(ui, Icon::ShieldCheckmark, "Restart as admin", true, !self.worker.busy)
                 })
                 .inner
@@ -752,6 +763,7 @@ impl eframe::App for App {
                     Tab::System => self.tweak_page(ui, Page::System),
                     Tab::Network => self.network_page(ui),
                     Tab::Performance => self.performance_page(ui),
+                    Tab::Style => self.style_page(ui),
                     Tab::Lab => self.lab_page(ui),
                     Tab::Storage => self.storage_page(ui),
                     Tab::Installer => self.installer_page(ui),

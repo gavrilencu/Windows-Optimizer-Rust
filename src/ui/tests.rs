@@ -15,9 +15,12 @@ use crate::prefs::Mode;
 fn open(tab: Tab, pretend_elevated: bool) -> Harness<'static, App> {
     let mut env = Env::detect(false, None);
     env.elevated = pretend_elevated;
-    let mut h = Harness::builder()
-        .with_size([1180.0, 780.0])
-        .build_eframe(|cc| App::new(cc, Arc::new(env), tab));
+    let mut b = Harness::builder().with_size([1180.0, 780.0]);
+    if tab == Tab::Dashboard {
+        // The 3D scene needs a graphics device from the start.
+        b = b.wgpu();
+    }
+    let mut h = b.build_eframe(|cc| App::new(cc, Arc::new(env), tab));
     wait(&mut h);
     assert!(h.state().scanned);
     h
@@ -43,6 +46,8 @@ fn shot(h: &mut Harness<'static, App>, name: &str) {
 
 fn preset(index: usize, name: &str) {
     let mut h = open(Tab::Dashboard, false);
+    h.get_all_by_label("Preview").nth(index).unwrap().scroll_to_me();
+    h.run_steps(20);
     h.get_all_by_label("Preview").nth(index).unwrap().click();
     wait(&mut h);
     if h.state().review.is_none() {
@@ -97,6 +102,14 @@ fn all_pages(prefix: &str, prefs: Prefs) {
         h.run_steps(5);
         shot(&mut h, &format!("{prefix}-dev-{name}"));
     }
+    h.state_mut().tab = Tab::Style;
+    h.set_size([1180.0, 1900.0].into());
+    h.run_steps(5);
+    shot(&mut h, &format!("{prefix}-style-all"));
+    h.state_mut().style.section = super::style::Section::Options;
+    h.run_steps(5);
+    shot(&mut h, &format!("{prefix}-style-options"));
+    h.set_size([1180.0, 780.0].into());
     h.state_mut().tab = Tab::Performance;
     for (s, name) in [(P::Gpu, "gpu"), (P::Profiles, "power"), (P::Input, "input")] {
         h.state_mut().perf.section = s;
@@ -127,6 +140,9 @@ fn lists_are_translated() {
     super::lang::set_romanian(true);
     let mut all: Vec<&str> = Tab::ALL.iter().flat_map(|t| [t.2, t.4]).chain(Tab::GROUPS.iter().map(|g| g.1)).collect();
     all.extend(catalog::TWEAKS.iter().flat_map(|t| [t.title, t.desc, t.warning, t.group]));
+    all.extend(crate::style::THEMES.iter().map(|t| t.name));
+    all.extend(crate::walls::CATEGORIES.iter().map(|c| c.name));
+    all.extend(crate::style::OPTIONS.iter().flat_map(|o| [o.group, o.title, o.desc].into_iter().chain(o.choices.iter().map(|c| c.1))));
     all.extend(catalog::PRESETS.iter().flat_map(|p| [p.name, p.blurb]));
     all.extend(appx::APPS.iter().flat_map(|a| [a.title, a.note]));
     all.extend(crate::cleaner::CATEGORIES.iter().flat_map(|c| [c.name, c.note]));
@@ -240,15 +256,44 @@ fn lab_can_be_cancelled() {
 }
 
 #[test]
+fn dashboard_scene() {
+    let mut h = open(Tab::Dashboard, true);
+    // A made-up load, so that the picture shows more than an idle PC.
+    h.run_steps(30);
+    h.state_mut().show_load(&[0.9, 0.35, 0.6, 0.2, 0.15, 0.75, 0.1, 0.45, 0.3, 1.0, 0.25, 0.5, 0.05, 0.4, 0.65, 0.12]);
+    h.run_steps(12);
+    shot(&mut h, "scene");
+    h.get_by_label_contains("Memory:").hover();
+    h.run_steps(12);
+    shot(&mut h, "scene-memory");
+    h.get_by_label_contains("Free space:").click();
+    h.run_steps(3);
+    assert!(h.state().tab == Tab::Storage);
+    h.state_mut().tab = Tab::Dashboard;
+    h.state_mut().prefs.mode = Mode::Light;
+    h.run_steps(12);
+    shot(&mut h, "scene-light");
+    // Partly scrolled out of the window.
+    h.hover_at(egui::pos2(600.0, 650.0));
+    h.event(egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, -180.0), modifiers: Default::default(), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Unknown });
+    h.run_steps(12);
+    shot(&mut h, "scene-scrolled");
+    h.state_mut().prefs.motion = false;
+    h.run_steps(3);
+}
+
+#[test]
 fn performance_sections() {
     use super::performance::Section;
     let mut h = open(Tab::Performance, false);
     wait(&mut h);
     assert!(h.state().perf.info.is_some());
     shot(&mut h, "perf-startup");
+    // The PC running the tests may have a session on.
+    let session = if h.state().pending(crate::performance::SESSION) > 0 { "Restore session" } else { "Start gaming session" };
     for (s, name, label) in [
         (Section::Gpu, "perf-gpu", "Official driver page"),
-        (Section::Profiles, "perf-power", "Start gaming session"),
+        (Section::Profiles, "perf-power", session),
         (Section::Input, "perf-input", "Disable mouse acceleration"),
     ] {
         h.state_mut().perf.section = s;
@@ -590,4 +635,63 @@ fn node_modules_need_consent() {
     assert!(r.req.permanent && r.req.files.is_empty());
     assert!(h.get_by_label("Delete now").accesskit_node().is_disabled(), "needs the tick first");
     shot(&mut h, "modules-confirm");
+}
+
+/// Read-only: looks at the page and the questions, and never confirms one.
+#[test]
+fn picture_gallery() {
+    use crate::walls::Photo;
+    let mut h = open(Tab::Style, true);
+    h.state_mut().style.section = super::style::Section::Pictures;
+    h.state_mut().style.gallery.show(vec![Photo::sample("abc123", 7680, 4320), Photo::sample("abc124", 3840, 2160)]);
+    h.state_mut().style.look.wallpaper = r"C:\ProgramData\WinForge\wallpapers\wallhaven-abc124.jpg".into();
+    h.run_steps(5);
+    // The one on the desktop says so, and only the 8K one is marked.
+    assert!(h.query_by_label("In use").is_some() && h.query_all_by_label("Apply").count() == 1);
+    h.state_mut().env = Arc::new(Env::detect(false, None));
+    h.run_steps(3);
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled(), "preview mode changes nothing");
+    if std::env::var_os("WINFORGE_SHOTS").is_none() {
+        return;
+    }
+    // Pictures from the internet, for looking at.
+    h.state_mut().env = Arc::new({ let mut e = Env::detect(false, None); e.elevated = true; e });
+    h.state_mut().prefs.romanian = true;
+    h.set_size([1180.0, 1000.0].into());
+    let ctx = h.ctx.clone();
+    for (i, name) in [(0, "cars"), (2, "weapons"), (7, "space"), (11, "hackers")] {
+        h.state_mut().style.gallery.pick(&ctx, i);
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(15) && h.state().style.gallery.loading() {
+            std::thread::sleep(Duration::from_millis(50));
+            h.step();
+        }
+        h.run_steps(5);
+        shot(&mut h, &format!("photos-{name}"));
+    }
+}
+
+#[test]
+fn style_page() {
+    let mut h = open(Tab::Style, true);
+    let t = &crate::style::THEMES[1];
+    let ids = |id: &str| crate::style::OPTIONS.iter().position(|o| o.id == id).unwrap();
+    let look = &mut h.state_mut().style.look;
+    look.accent = t.accent;
+    look.values[ids("apps")] = 0;
+    look.values[ids("system")] = 0;
+    look.wallpaper_lost = true;
+    h.run_steps(5);
+    assert!(h.query_by_label("In use").is_some() && h.query_by_label_contains("Undo cannot bring back").is_some());
+    h.get_by_role_and_label(egui::Role::CheckBox, "Also change the wallpaper").click();
+    h.run_steps(5);
+    assert!(h.query_by_label_contains("Undo cannot bring back").is_none());
+    h.get_by_label("Restart Explorer").click();
+    h.run_steps(5);
+    assert!(matches!(&h.state().confirm, Some(Confirm::Run(a)) if matches!(a.job, Job::RestartExplorer)));
+    h.get_by_label("Cancel").click();
+    h.run_steps(5);
+    h.state_mut().env = Arc::new(Env::detect(false, None));
+    h.run_steps(5);
+    assert!(h.query_all_by_label("Apply").all(|b| b.accesskit_node().is_disabled()), "preview mode changes nothing");
 }

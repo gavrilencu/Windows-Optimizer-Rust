@@ -136,6 +136,17 @@ fn stream_limited<S: AsRef<OsStr>>(
     Ok(child.wait()?.code().unwrap_or(-1))
 }
 
+/// Like `stream`, but stops when `cancel` is set.
+pub fn stream_until<S: AsRef<OsStr>>(exe: &Path, args: &[S], cancel: &AtomicBool, on_line: &mut dyn FnMut(&str)) -> io::Result<i32> {
+    stream_limited(exe, args, None, Some((Duration::from_secs(1200), cancel)), on_line)
+}
+
+/// Run a hidden process and keep its output as raw bytes, apart from its error text.
+pub fn capture<S: AsRef<OsStr>>(exe: &Path, args: &[S]) -> io::Result<(i32, Vec<u8>, String)> {
+    let o = Command::new(exe).args(args).stdin(Stdio::null()).creation_flags(CREATE_NO_WINDOW).output()?;
+    Ok((o.status.code().unwrap_or(-1), o.stdout, decode(&o.stderr)))
+}
+
 /// Like `run`, but gives up after `max`, for tools that wait on a background program.
 pub fn run_limited<S: AsRef<OsStr>>(exe: &Path, args: &[S], max: Duration, cancel: &AtomicBool) -> io::Result<(i32, String)> {
     let mut out = String::new();

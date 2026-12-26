@@ -16,7 +16,7 @@ Start `target\release\winforge.exe`; it asks for administrator rights itself. If
 | Switch | Effect |
 |---|---|
 | `--preview` | Read-only, no UAC prompt |
-| `--page <name>` | Open `dashboard`, `debloat`, `system`, `performance`, `network`, `lab`, `installer`, `dev`, `storage`, `logs` or `settings` |
+| `--page <name>` | Open `dashboard`, `debloat`, `system`, `performance`, `style`, `network`, `lab`, `installer`, `dev`, `storage`, `logs` or `settings` |
 
 Language (English or Romanian), theme and accent colour are on the **Settings** page. They are stored for your
 account in `HKCU\Software\WinForge`; everything else is in `%ProgramData%\WinForge`.
@@ -46,6 +46,7 @@ people have run the program.
 **Performance & Input** and **Network & Ping Lab** also have their own undo: *Restore original state* (startup),
 *Restore session* (gaming session), *Undo* (MSI mode, key repeat), *Back to my original plan*, and *Back to automatic (DHCP)* for DNS.
 **Dev Setup** has *Undo all* for PATH, variables and Git. Windows features are undone in **Logs & Rollback**.
+**Windows Style** has *Back to my look*. It cannot bring back a wallpaper slideshow, Spotlight, or a picture that was deleted.
 
 If Windows does not start after an MSI mode change, start in Safe Mode (Windows Recovery > Troubleshoot > Advanced
 options > Startup Settings) and open `undo-msi-mode.reg` in the newest folder of `%ProgramData%\WinForge\registry`.
@@ -74,6 +75,9 @@ Not undone: permanent deletions, installed or uninstalled packages, SSH keys, st
 | `src/installer/` | winget install, update, uninstall and PATH check; `catalog.rs` lists the apps, `bundles.rs` the ready-made sets |
 | `src/features.rs` | Optional Windows features through DISM |
 | `src/devenv.rs` | PATH, environment variables, Git settings, SSH keys |
+| `src/ui/scene.rs`, `src/ui/*.wgsl` | The live 3D motherboard on the dashboard, drawn with the graphics card |
+| `src/walls.rs`, `src/ui/walls.rs` | 4K and 8K pictures from wallhaven.cc: search, checks and download |
+| `src/style.rs` | Windows themes, accent colour, generated wallpapers, taskbar and File Explorer options |
 | `src/ports.rs` | Programs that listen on TCP ports |
 | `src/setup_file.rs`, `prefs.rs` | Setup files; language, theme and ignored notices |
 | `src/worker.rs` | Background jobs and report export |

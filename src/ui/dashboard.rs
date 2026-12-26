@@ -1,8 +1,12 @@
+use std::time::{Duration, Instant};
+
 use eframe::egui::{self, Align, Layout, Sense, Ui};
 
 use super::theme::{self, rich, Icon, bold, button, display, muted, notice, para, section, pal};
+use super::scene::{Format, Live, Part, Scene};
 use super::{App, Confirm, Tab, page};
 use crate::tweaks::{Risk, State, appx, catalog, find};
+use crate::sysinfo::{self, Load};
 use crate::worker::Job;
 
 const GB: f64 = 1_073_741_824.0;
@@ -11,6 +15,38 @@ const GB: f64 = 1_073_741_824.0;
 pub(super) enum Reset {
     Setting(&'static crate::tweaks::Tweak),
     App(&'static appx::AppxApp),
+}
+
+/// The live scene at the top of the page.
+pub(super) struct Hero {
+    scene: Scene,
+    load: Load,
+    memory: (u64, u64),
+    read: Option<Instant>,
+    /// The figure under the pointer.
+    named: Option<Part>,
+    /// Whether the window can show 3D.
+    gpu: bool,
+    /// Drawn by the processor, as on a PC without a graphics driver: too slow to animate.
+    software: bool,
+}
+
+impl Hero {
+    pub(super) fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        let state = cc.wgpu_render_state.as_ref();
+        if let Some(s) = state {
+            s.renderer.write().callback_resources.insert(Format(s.target_format));
+        }
+        Self {
+            scene: Scene::default(),
+            load: Load::default(),
+            memory: sysinfo::memory(),
+            read: None,
+            named: None,
+            gpu: state.is_some(),
+            software: state.is_some_and(|s| s.adapter.get_info().device_type == eframe::wgpu::DeviceType::Cpu),
+        }
+    }
 }
 
 impl App {
@@ -25,6 +61,9 @@ impl App {
             for e in s.entries.iter().rev().filter(|e| !e.undone) {
                 // Power plans replace each other.
                 let slot = if matches!(e.prior, crate::backup::Prior::Power { .. }) { "power" } else { e.tweak.as_str() };
+                if e.tweak == "style-transparency" {
+                    seen.insert("visual-fx");
+                }
                 if !seen.insert(slot) {
                     continue;
                 }
@@ -110,25 +149,128 @@ impl App {
         self.start(Job::Plan(sel));
     }
 
-    /// Four figures, each opening the page behind it.
+    #[cfg(test)]
+    pub(super) fn show_load(&mut self, threads: &[f32]) {
+        self.hero.load.threads = threads.to_vec();
+        self.hero.read = Some(Instant::now() + Duration::from_secs(60));
+    }
+
+    fn open_part(&mut self, p: Part) {
+        self.tab = match p {
+            Part::Cpu(_) | Part::Memory => Tab::Performance,
+            Part::Drive => Tab::Storage,
+        };
+    }
+
+    /// The motherboard, with the figures it shows on its left.
+    fn hero(&mut self, ui: &mut Ui) {
+        let dialog = self.review.is_some() || self.confirm.is_some();
+        let (w, tall) = (ui.available_width(), ui.clip_rect().height());
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(w, (tall * 0.6).clamp(320.0, 440.0)), Sense::hover());
+        if !ui.is_rect_visible(rect) {
+            return;
+        }
+        // The first reading only sets the starting point for the second.
+        let every = Duration::from_millis(if self.hero.load.total() == 0.0 { 200 } else { 900 });
+        if self.hero.read.is_none_or(|t| t.elapsed() >= every) {
+            self.hero.load.sample();
+            self.hero.memory = sysinfo::memory();
+            self.hero.read = Some(Instant::now());
+        }
+        let memory = self.hero.memory.0 as f32 / self.hero.memory.1.max(1) as f32;
+        let (free, total) = (self.disk.0 as f64 / GB, self.disk.1 as f64 / GB);
+        let used = 1.0 - (free / total.max(1.0)) as f32;
+        let drive_color = if used > 0.9 { pal().red } else if used > 0.8 { pal().amber } else { pal().accent };
+
+        let column = if w > 780.0 { 250.0 } else { 196.0 };
+        let mut go = None;
+        if self.hero.gpu {
+            let stage = egui::Rect::from_min_max(egui::pos2(rect.left() + column, rect.top()), rect.max - egui::vec2(0.0, 18.0));
+            let animate = self.prefs.motion && !self.hero.software && !dialog && ui.input(|i| i.focused);
+            let live = Live { threads: &self.hero.load.threads, memory, drive: used, drive_color: if used > 0.8 { drive_color } else { pal().fill } };
+            let named = self.hero.named;
+            let (r, part) = self.hero.scene.show(ui, rect.expand2(egui::vec2(12.0, 0.0)), stage, &live, named, animate);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, theme::tr("Live 3D view of this PC")));
+            ui.ctx().request_repaint_after(if animate { Duration::from_millis(16) } else { every });
+            ui.painter().text(egui::pos2(stage.center().x, rect.bottom() - 9.0), egui::Align2::CENTER_CENTER,
+                theme::tr("Each column is one processor thread. Drag to turn."), egui::FontId::proportional(12.5), pal().muted);
+            if let Some(p) = part {
+                let text = match p {
+                    Part::Cpu(Some(i)) => format!("Thread {}: {:.0}%", i + 1, self.hero.load.threads.get(i).unwrap_or(&0.0) * 100.0),
+                    Part::Cpu(None) => format!("Processor: {:.0}%", self.hero.load.total() * 100.0),
+                    Part::Memory => format!("Memory: {:.0}%", memory * 100.0),
+                    Part::Drive => format!("Windows drive: {:.0}% full", used * 100.0),
+                };
+                let r = r.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_ui_at_pointer(|ui| { ui.label(rich(&text)); });
+                if r.clicked() {
+                    go = Some(p);
+                }
+            }
+        } else {
+            ui.ctx().request_repaint_after(every);
+        }
+
+        // Figures. Pointing at one lights up its part.
+        self.hero.named = None;
+        let threads = format!("{} threads", self.env.threads);
+        let figures = [
+            (Part::Cpu(None), "Processor", format!("{:.0}%", self.hero.load.total() * 100.0), String::new(), None),
+            (Part::Memory, "Memory", format!("{:.1} GB", self.hero.memory.0 as f64 / GB), format!("of {:.0} GB", self.hero.memory.1 as f64 / GB), Some((memory, pal().accent))),
+            (Part::Drive, "Free space", format!("{free:.0} GB"), format!("of {total:.0} GB"), Some((used, drive_color))),
+        ];
+        let short = rect.height() < 360.0;
+        let first = if short { 132.0 } else { 160.0 };
+        let mut y = rect.center().y - (first + 172.0) / 2.0;
+        for (part, label, value, unit, meter) in &figures {
+            let big = meter.is_none();
+            let area = egui::Rect::from_min_size(egui::pos2(rect.left(), y), egui::vec2(column - 26.0, if big { first } else { 76.0 }));
+            y = area.bottom() + 10.0;
+            let r = ui.interact(area, ui.scope_id().with(("figure", label)), Sense::click());
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{}: {value} {}", theme::tr(label), theme::tr(unit))));
+            if r.hovered() || r.has_focus() {
+                self.hero.named = Some(*part);
+            }
+            let mut c = ui.new_child(egui::UiBuilder::new().max_rect(area).layout(Layout::top_down(Align::Min)));
+            c.spacing_mut().item_spacing = egui::vec2(8.0, 2.0);
+            let lit = r.hovered() || r.has_focus();
+            c.add(egui::Label::new(rich(*label).size(13.5).color(if lit { pal().accent } else { pal().muted })).selectable(false));
+            if big {
+                c.add(egui::Label::new(display(value.as_str(), if short { 44.0 } else { 60.0 })).selectable(false));
+                c.add(egui::Label::new(egui::RichText::new(&self.env.cpu).size(13.0)).selectable(false).truncate());
+                c.add(egui::Label::new(muted(threads.as_str())).selectable(false));
+            } else {
+                c.allocate_ui_with_layout(egui::vec2(column - 26.0, 32.0), Layout::left_to_right(Align::BOTTOM), |ui| {
+                    ui.add(egui::Label::new(display(value.as_str(), 23.0)).selectable(false));
+                    ui.add(egui::Label::new(rich(unit.as_str()).size(13.0).color(pal().muted)).selectable(false));
+                });
+            }
+            if let Some((p, color)) = meter {
+                c.add_space(5.0);
+                theme::meter(&mut c, *p, *color, 4.0);
+            }
+            if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                go = Some(*part);
+            }
+        }
+        if let Some(p) = go {
+            self.open_part(p);
+        }
+    }
+
+    /// Three figures, each opening the page behind it.
     fn overview(&mut self, ui: &mut Ui) {
         let active = self.scan.states.values().filter(|s| **s == State::Applied).count();
         let apps = appx::APPS.iter().filter(|a| self.scan.appx.contains_key(a.name)).count();
         let undo: usize = self.snapshots.iter().map(|s| s.pending()).sum();
-        let (free, total) = (self.disk.0 as f64 / GB, self.disk.1 as f64 / GB);
-        let used = 1.0 - free as f32 / total.max(1.0) as f32;
         let all = catalog::TWEAKS.len();
         let wait = |v: String| if self.scanned { v } else { "...".into() };
         let items = [
             (Icon::Options, "Active tweaks", wait(active.to_string()), format!("of {all}"), Some((active as f32 / all as f32, pal().accent)), Tab::System),
             (Icon::Apps, "Removable apps", wait(apps.to_string()), "installed".into(), None, Tab::Debloat),
-            (Icon::HardDrive, "Free space", format!("{free:.0} GB"), format!("of {total:.0} GB"),
-             Some((used, if used > 0.9 { pal().red } else if used > 0.8 { pal().amber } else { pal().accent })), Tab::Storage),
             (Icon::History, "Changes you can undo", undo.to_string(), String::new(), None, Tab::Logs),
         ];
-        let columns = if ui.available_width() < 780.0 { 2 } else { 4 };
         let mut go = None;
-        theme::cells(ui, columns, items.len(), 102.0, |i, ui, rect| {
+        theme::cells(ui, 3, items.len(), 102.0, |i, ui, rect| {
             let (ic, label, value, unit, part, tab) = &items[i];
             let r = ui.interact(rect, ui.scope_id().with(("kpi", i)), Sense::click());
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{label}: {value} {unit}")));
@@ -164,6 +306,8 @@ impl App {
                 notice(ui, Icon::Info, pal().amber, &format!("This PC belongs to the domain {d}. Company policy may block or revert changes; check with IT before you continue."));
                 ui.add_space(6.0);
             }
+            self.hero(ui);
+            ui.add_space(8.0);
             self.overview(ui);
 
             self.reset_card(ui);

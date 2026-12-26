@@ -20,13 +20,15 @@ pub struct Prefs {
     pub romanian: bool,
     pub mode: Mode,
     pub accent: usize,
+    /// Move the 3D scene on the dashboard.
+    pub motion: bool,
     /// Settings the user no longer wants to be told about after an update.
     pub ignored: Vec<String>,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
-        Self { romanian: false, mode: Mode::Dark, accent: 0, ignored: Vec::new() }
+        Self { romanian: false, mode: Mode::Dark, accent: 0, motion: true, ignored: Vec::new() }
     }
 }
 
@@ -51,6 +53,7 @@ impl Prefs {
                 _ => Mode::Dark,
             },
             accent: get("Accent").and_then(|a| a.parse().ok()).unwrap_or(0),
+            motion: get("Motion").as_deref() != Some("off"),
             ignored: get("Ignored").unwrap_or_default().split(';').filter(|s| !s.is_empty()).map(str::to_owned).collect(),
         }
     }
@@ -72,6 +75,7 @@ impl Prefs {
             ("Language", if self.romanian { "ro" } else { "en" }),
             ("Theme", theme),
             ("Accent", &self.accent.to_string()),
+            ("Motion", if self.motion { "on" } else { "off" }),
             ("Ignored", &self.ignored.join(";")),
         ] {
             reg::write(Root::User, &env.sid, key, name, &RawVal::sz(v)).map_err(|e| format!("Your choice could not be saved: {e}"))?;
@@ -85,10 +89,10 @@ impl Prefs {
 fn round_trip() {
     const KEY: &str = r"Software\WinForgePrefsTest";
     let env = Env::detect(false, None);
-    let p = Prefs { romanian: true, mode: Mode::Light, accent: 3, ignored: vec!["a@1".into(), "b@2".into()] };
+    let p = Prefs { romanian: true, mode: Mode::Light, accent: 3, motion: false, ignored: vec!["a@1".into(), "b@2".into()] };
     p.write(&env, KEY).unwrap();
     assert_eq!(Prefs::read(&env, KEY), p);
-    for n in ["Language", "Theme", "Accent", "Ignored"] {
+    for n in ["Language", "Theme", "Accent", "Motion", "Ignored"] {
         reg::restore(Root::User, &env.sid, KEY, n, None, false).unwrap();
     }
     assert!(reg::open(Root::User, &env.sid, KEY).unwrap().is_none());

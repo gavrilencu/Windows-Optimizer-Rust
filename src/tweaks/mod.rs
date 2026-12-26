@@ -532,7 +532,9 @@ impl Step {
                 let io = |e: std::io::Error| format!("{path}\\{name}: {e}");
                 let prior = reg::read(*root, &env.sid, path, name).map_err(io)?;
                 s.record(tweak, title, Prior::Reg { root: *root, path: path.clone(), name: name.clone(), prior, key_existed: true })?;
-                reg::restore(*root, &env.sid, path, name, None, true).map_err(io)?;
+                // The empty key alone would still hide the component behind it.
+                let keep_key = !path.ends_with("InprocServer32");
+                reg::restore(*root, &env.sid, path, name, None, keep_key).map_err(io)?;
                 Ok(None)
             }
             Step::Feature { name } => {

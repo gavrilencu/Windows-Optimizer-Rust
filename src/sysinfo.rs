@@ -1,8 +1,10 @@
 //! Read-only facts about the machine and the account being tuned.
 
+use windows_sys::Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessorPerformanceInformation};
 use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
 use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
+use windows_sys::Win32::System::WindowsProgramming::SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION;
 use windows_sys::Win32::System::SystemInformation::{
     GetLocalTime, GlobalMemoryStatusEx, MEMORYSTATUSEX,
 };
@@ -95,6 +97,67 @@ impl Env {
             .map(|(_, label)| label)
             .collect()
     }
+}
+
+/// (used, total) bytes of memory.
+pub fn memory() -> (u64, u64) {
+    let mut mem: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
+    mem.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+    unsafe { GlobalMemoryStatusEx(&mut mem) };
+    (mem.ullTotalPhys - mem.ullAvailPhys, mem.ullTotalPhys)
+}
+
+/// How busy each thread of the processor is, from 0 to 1.
+#[derive(Default)]
+pub struct Load {
+    pub threads: Vec<f32>,
+    /// Idle and total time of each thread at the last reading.
+    last: Vec<(i64, i64)>,
+}
+
+impl Load {
+    /// Work out the load since the last call. Takes a few microseconds.
+    pub fn sample(&mut self) {
+        // One processor group, which is at most 64 threads.
+        let mut raw: [SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION; 64] = unsafe { std::mem::zeroed() };
+        let mut len = 0;
+        let status = unsafe {
+            NtQuerySystemInformation(SystemProcessorPerformanceInformation, raw.as_mut_ptr().cast(), size_of_val(&raw) as u32, &mut len)
+        };
+        if status < 0 {
+            return;
+        }
+        let n = (len as usize / size_of::<SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION>()).min(raw.len());
+        // Kernel time includes idle time.
+        let now: Vec<_> = raw[..n].iter().map(|p| (p.IdleTime, p.KernelTime + p.UserTime)).collect();
+        self.threads = now.iter().enumerate().map(|(i, (idle, all))| {
+            let Some((idle0, all0)) = self.last.get(i) else { return 0.0 };
+            let all = (all - all0).max(1) as f32;
+            (1.0 - (idle - idle0) as f32 / all).clamp(0.0, 1.0)
+        }).collect();
+        self.last = now;
+    }
+
+    pub fn total(&self) -> f32 {
+        self.threads.iter().sum::<f32>() / self.threads.len().max(1) as f32
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn load_is_measured() {
+    let mut l = Load::default();
+    l.sample();
+    assert!(!l.threads.is_empty() && l.total() == 0.0);
+    // Keep one thread busy, so that the load cannot be zero.
+    let t = std::time::Instant::now();
+    while t.elapsed().as_millis() < 200 {
+        std::hint::spin_loop();
+    }
+    l.sample();
+    assert!(l.total() > 0.0 && l.threads.iter().all(|t| (0.0..=1.0).contains(t)));
+    let (used, total) = memory();
+    assert!(used > 0 && used < total);
 }
 
 /// (free, total) bytes of the Windows drive.

@@ -19,6 +19,8 @@ use crate::net_bench::{self, BenchRun, DnsResult, Target};
 use crate::performance::{self, PerfInfo};
 use crate::ports::{self, Listener};
 use crate::sysinfo::{self, Env};
+use crate::style;
+use crate::walls::{self, Photo};
 use crate::tweaks::{self, AppxMap, Change, Risk, State, Step, Tweak, appx::AppxApp};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
@@ -95,6 +97,11 @@ pub enum Job {
     ScanPerf,
     /// Apply now, with a snapshot; a restore point too if asked.
     Quick { items: Vec<QuickItem>, restore_point: bool },
+    /// Index in `style::THEMES`.
+    Theme { theme: usize, wallpaper: bool },
+    /// Download a picture and put it on the desktop, with a matching accent colour if given.
+    Photo { photo: Photo, accent: Option<style::Rgb> },
+    RestartExplorer,
     /// Undo everything whose id starts with this, across all snapshots, newest first.
     UndoGroup { prefix: String, reboot: bool },
     Bench { targets: Vec<Target>, samples: u32 },
@@ -254,6 +261,23 @@ fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<Strin
             Ok(String::new())
         }
         Job::Quick { items, restore_point } => quick(&items, restore_point, env, s),
+        Job::Theme { theme, wallpaper } => {
+            let t = style::THEMES.get(theme).ok_or("unknown theme")?;
+            s.progress(format!("Windows theme: {}", t.name), 0, 1);
+            quick(&style::theme_items(t, wallpaper)?, false, env, s)
+        }
+        Job::Photo { photo, accent } => {
+            let cancel = s.cancel_flag();
+            let file = walls::download(&photo, &cancel, &mut |f| s.send(Event::Progress("Downloading the picture".into(), f)))?;
+            let mut items = vec![style::wallpaper_item(&file, &format!("{} ({} × {})", photo.id, photo.width, photo.height))];
+            items.extend(accent.map(style::accent_item));
+            quick(&items, false, env, s)
+        }
+        Job::RestartExplorer => {
+            s.progress("Restarting Explorer", 0, 1);
+            style::restart_explorer()?;
+            Ok("Explorer restarted".into())
+        }
         Job::UndoGroup { prefix, reboot } => undo_group(&prefix, reboot, env, winget, s),
         Job::Bench { targets, samples } => {
             let r = net_bench::bench(&targets, samples, &s.cancel_flag(), &|f| {
@@ -602,7 +626,11 @@ fn after_change<'a>(ids: impl Iterator<Item = &'a str>, env: &Env, s: &mut Sink)
     if ids.iter().any(dev) {
         s.send(Event::Dev(Box::new(devenv::scan(env))));
     }
-    if ids.iter().any(|i| *i != "dns" && !dev(i)) {
+    let look = |i: &&str| i.starts_with("style-");
+    if ids.iter().any(look) {
+        style::refresh(env, ids.contains("style-wallpaper"));
+    }
+    if ids.iter().any(|i| *i != "dns" && !dev(i) && !look(i)) {
         scan_perf(env, s);
     }
 }

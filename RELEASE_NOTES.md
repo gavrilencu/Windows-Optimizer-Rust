@@ -6,6 +6,16 @@ Programul nu este semnat digital, așa că Windows SmartScreen poate afișa un a
 
 Pentru limba română: **Settings > Language > Română**.
 
+## Noutăți în 1.6.0
+
+- **Panou 3D animat:** o placă de bază în timp real. Fiecare coloană este un fir al procesorului și urcă după încărcarea lui, iar memoria și discul se luminează cât sunt de pline. O poți roti cu mouse-ul. Se mișcă doar cât fereastra e în față și se poate opri din Setări.
+- **Stil Windows (pagină nouă):** 12 teme gata făcute, 8 întunecate și 4 deschise, fiecare cu fundalul și culoarea ei de accent. Poți alege și propria culoare.
+- **Imagini 4K și 8K:** 16 categorii (mașini, motociclete, arme, avioane, natură, cosmos, orașe, animale, coding, hackeri și altele) și căutare după cuvinte. Imaginile vin de pe wallhaven.cc, aparțin autorilor lor și se descarcă doar când le alegi. Culoarea de accent se poate potrivi automat cu imaginea.
+- **Bara de activități:** pictograme la stânga sau centru, căutare, Vizualizare sarcini, secunde la ceas, gruparea ferestrelor, „Încheie activitatea” din clic dreapta.
+- **Explorer:** meniul clasic la clic dreapta, liste compacte, fișiere ascunse, pagina de pornire.
+- **Înapoi la aspectul meu** anulează toate modificările de aspect. Nu poate readuce o prezentare de imagini, Spotlight sau o imagine ștearsă.
+- Butonul „Repornește ca admin” încape acum corect în meniu.
+
 ## Noutăți în 1.5.0
 
 - **Instalare aplicații:** vezi ce este deja instalat, actualizezi tot sau pe rând, dezinstalezi cu confirmare. Cinci seturi gata făcute: Frontend, Backend .NET, Python și AI, DevOps, Mobil.

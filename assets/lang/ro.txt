@@ -123,7 +123,7 @@ Review and reapply|Verifică și reaplică
 Ignore|Ignoră
 Active tweaks|Optimizări active
 of {}|din {}
-Removable apps|Aplicații care se pot șterge
+Removable apps|Aplicații de șters
 Free space|Spațiu liber
 of {} GB|din {} GB
 Changes you can undo|Modificări de anulat
@@ -1430,3 +1430,132 @@ Type|Tip
 Search variables|Caută variabile
 Interrupt moderation {}|Moderarea întreruperilor: {}
 RSS {}, Interrupt moderation {}|RSS {}, moderarea întreruperilor: {}
+Windows Style|Stil Windows
+Themes, colours, wallpaper, taskbar and File Explorer|Teme, culori, fundal, bara de activități și Explorer
+Also change the wallpaper|Schimbă și fundalul
+Restart Explorer|Repornește Explorer
+Some changes show only after the taskbar and File Explorer restart|Unele modificări se văd doar după ce repornesc bara de activități și Explorer
+Restart Explorer?|Repornești Explorer?
+The taskbar disappears for a few seconds and open File Explorer windows close. Other programs keep running.|Bara de activități dispare câteva secunde, iar ferestrele Explorer deschise se închid. Celelalte programe rulează în continuare.
+Back to my look|Înapoi la aspectul meu
+all appearance changes made with WinForge|toate modificările de aspect făcute cu WinForge
+Undo cannot bring back your current wallpaper: it is a slideshow, Spotlight, or a picture that is no longer on this PC.|Anularea nu poate aduce înapoi fundalul actual: este o prezentare, Spotlight sau o imagine care nu mai există pe acest PC.
+Themes|Teme
+Apply|Aplică
+Your own|Culoarea ta
+Use this colour|Folosește culoarea
+Changes apply at once to your account and can be undone here or in Logs & Rollback. If the taskbar keeps its old colour, restart Explorer.|Modificările se aplică imediat pe contul tău și se pot anula de aici sau din Jurnal și anulare. Dacă bara de activități își păstrează culoarea veche, repornește Explorer.
+Midnight|Miezul nopții
+Aurora|Auroră
+Neon Violet|Violet neon
+Sunset|Apus
+Forest|Pădure
+Crimson|Carmin
+Graphite|Grafit
+Ocean|Ocean
+Clear Sky|Cer senin
+Lavender|Lavandă
+Mint|Mentă
+Warm Sand|Nisip cald
+Colours|Culori
+Taskbar|Bara de activități
+File Explorer|Explorer
+App mode|Tema aplicațiilor
+Background of apps such as Settings and File Explorer.|Fundalul aplicațiilor precum Setări și Explorer.
+Windows mode|Tema Windows
+Background of the taskbar, Start and notifications.|Fundalul barei de activități, al meniului Start și al notificărilor.
+Transparency effects|Efecte de transparență
+Lets the wallpaper shine through the taskbar and Start. Uses the graphics card a little.|Fundalul se vede prin bara de activități și Start. Folosește puțin placa video.
+Accent colour on the taskbar and Start|Culoarea de accent pe bara de activități și Start
+Works only with the dark Windows mode.|Merge doar cu tema Windows întunecată.
+Accent colour on window borders|Culoarea de accent pe marginile ferestrelor
+Colours the title bar and border of many programs.|Colorează bara de titlu și marginea multor programe.
+Taskbar icons|Pictogramele din bară
+Where Start and the pinned programs sit.|Unde stau Start și programele fixate.
+Search on the taskbar|Căutarea din bara de activități
+Win+S works even when it is hidden.|Win+S merge și când este ascunsă.
+Task View button|Butonul Vizualizare sarcini
+Win+Tab works even when it is hidden.|Win+Tab merge și când este ascuns.
+Combine windows of one program|Grupează ferestrele aceluiași program
+Never also shows the window titles.|Niciodată arată și titlurile ferestrelor.
+Seconds in the clock|Secunde la ceas
+Uses slightly more power.|Consumă puțin mai mult.
+End task in the right-click menu|Încheie activitatea din clic dreapta
+Closes a frozen program straight from the taskbar.|Închide un program blocat direct din bara de activități.
+Classic right-click menu|Meniul clasic la clic dreapta
+Shows all commands at once, like in Windows 10. Not an official setting; an update may remove it.|Arată toate comenzile deodată, ca în Windows 10. Nu este o setare oficială; o actualizare o poate elimina.
+Open File Explorer in|Deschide Explorer în
+Home shows recent files, This PC shows your drives.|Acasă arată fișierele recente, Acest PC arată unitățile.
+Compact lists|Liste compacte
+Less space between files, so more fit on the screen.|Mai puțin spațiu între fișiere, deci încap mai multe pe ecran.
+Hidden files|Fișiere ascunse
+Shows hidden folders such as AppData. Protected system files stay hidden.|Arată dosare ascunse precum AppData. Fișierele de sistem protejate rămân ascunse.
+Off|Oprit
+On|Pornit
+Left|Stânga
+Centre|Centru
+Hidden|Ascunsă
+Icon|Pictogramă
+Box|Casetă
+Always|Mereu
+When full|Când e plină
+Never|Niciodată
+Home|Acasă
+Hide|Ascunde
+Show|Arată
+Windows theme: {}|Temă Windows: {}
+Wallpaper: {}|Fundal: {}
+Restarting Explorer|Se repornește Explorer
+Explorer restarted|Explorer a repornit
+cannot restart Explorer: {}|Explorer nu poate fi repornit: {}
+explorer.exe was not found|explorer.exe nu a fost găsit
+Windows Explorer is not running as the desktop|Explorer nu rulează ca desktop
+another program is used as the desktop, so it was left alone|alt program este folosit ca desktop, așa că nu a fost atins
+Explorer did not come back. Press Ctrl+Shift+Esc, then Run new task, and type explorer|Explorer nu a pornit la loc. Apasă Ctrl+Shift+Esc, alege Executare activitate nouă și scrie explorer
+3D animation|Animație 3D
+Moves only while this window is in front. Uses the graphics card a little.|Se mișcă doar cât fereastra e în față. Folosește puțin placa video.
+Live 3D view of this PC|Imagine 3D în timp real a acestui PC
+Each column is one processor thread. Drag to turn.|Fiecare coloană este un fir al procesorului. Trage ca să rotești.
+Thread {}: {}%|Firul {}: {}%
+Processor: {}%|Procesor: {}%
+Memory: {}%|Memorie: {}%
+Windows drive: {}% full|Discul Windows: {}% plin
+4K and 8K pictures|Imagini 4K și 8K
+Colours and taskbar|Culori și bara de activități
+Cars|Mașini
+Motorcycles|Motociclete
+Weapons|Arme
+Aircraft|Avioane
+Nature|Natură
+Sea|Mare
+Space|Cosmos
+Cities|Orașe
+Animals|Animale
+Coding|Coding
+Hackers|Hackeri
+Hardware|Hardware
+Cyberpunk|Cyberpunk
+Abstract|Abstract
+Games|Jocuri
+Search|Caută
+Search in English: BMW, tiger, Tokyo|Caută în engleză: BMW, tiger, Tokyo
+4K and up|De la 4K
+8K only|Doar 8K
+Match the accent colour to the picture|Potrivește culoarea de accent cu imaginea
+Open the picture's page: author and source|Deschide pagina imaginii: autor și sursă
+Looking for pictures|Se caută imagini
+No pictures|Fără imagini
+Try another word in English, or allow pictures from 4K up.|Încearcă alt cuvânt în engleză sau permite imagini de la 4K în sus.
+More pictures|Mai multe imagini
+Pictures come from wallhaven.cc and belong to their authors; use them only for your own desktop. Only the category or your search words are sent.|Imaginile vin de pe wallhaven.cc și aparțin autorilor lor; folosește-le doar pe desktopul tău. Se trimit doar categoria sau cuvintele căutate.
+Downloading the picture|Se descarcă imaginea
+{} × {}|{} × {}
+{} MB|{} MB
+Too many searches in one minute. Wait a little and try again.|Prea multe căutări într-un minut. Așteaptă puțin și încearcă din nou.
+The picture service answered with error {}. Try again later.|Serviciul de imagini a răspuns cu eroarea {}. Încearcă mai târziu.
+The picture service cannot be reached. Check your internet connection.|Serviciul de imagini nu poate fi accesat. Verifică conexiunea la internet.
+The picture service sent an answer that WinForge does not understand.|Serviciul de imagini a trimis un răspuns pe care WinForge nu îl înțelege.
+This Windows version has no curl.exe, which is needed for downloads. Update Windows and try again.|Această versiune de Windows nu are curl.exe, necesar pentru descărcări. Actualizează Windows și încearcă din nou.
+Nothing was changed: the picture could not be downloaded (curl code {}). Check your internet connection and the free space.|Nu s-a schimbat nimic: imaginea nu a putut fi descărcată (cod curl {}). Verifică internetul și spațiul liber.
+Nothing was changed: the download was stopped ({})|Nu s-a schimbat nimic: descărcarea a fost oprită ({})
+Nothing was changed: the downloaded file is not the expected picture. Try again or choose another one.|Nu s-a schimbat nimic: fișierul descărcat nu este imaginea așteptată. Încearcă din nou sau alege alta.
