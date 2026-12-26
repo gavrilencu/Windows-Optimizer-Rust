@@ -1,0 +1,14 @@
+F:\PROJECTS\Windows app\Optimizator\target\release\build\thiserror/b93a4549f0ec15d4\out\thiserror-b93a4549f0ec15d4.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\aserror.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\display.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\var.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\private.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\thiserror/53a0bc95bf1dc0c7\out/private.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\thiserror/b93a4549f0ec15d4\out\libthiserror-b93a4549f0ec15d4.rlib: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\aserror.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\display.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\var.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\private.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\thiserror/53a0bc95bf1dc0c7\out/private.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\thiserror/b93a4549f0ec15d4\out\libthiserror-b93a4549f0ec15d4.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\aserror.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\display.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\var.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\private.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\thiserror/53a0bc95bf1dc0c7\out/private.rs
+
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\lib.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\aserror.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\display.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\var.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\src\private.rs:
+F:\PROJECTS\Windows\ app\Optimizator\target\release\build\thiserror/53a0bc95bf1dc0c7\out/private.rs:
+
+# env-dep:OUT_DIR=F:\\PROJECTS\\Windows app\\Optimizator\\target\\release\\build\\thiserror/53a0bc95bf1dc0c7\\out

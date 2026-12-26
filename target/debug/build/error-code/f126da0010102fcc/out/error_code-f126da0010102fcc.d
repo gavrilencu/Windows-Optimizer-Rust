@@ -1,0 +1,10 @@
+F:\PROJECTS\Windows app\Optimizator\target\debug\build\error-code/f126da0010102fcc\out\error_code-f126da0010102fcc.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\debug\build\error-code/f126da0010102fcc\out\liberror_code-f126da0010102fcc.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs
+
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs:

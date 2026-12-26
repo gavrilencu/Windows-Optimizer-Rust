@@ -1,0 +1,41 @@
+#pragma code_page(65001)
+1 VERSIONINFO
+FILEVERSION 1, 0, 0, 0
+PRODUCTVERSION 1, 0, 0, 0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+FILEFLAGSMASK 0x3f
+FILEFLAGS 0x0
+{
+BLOCK "StringFileInfo"
+{
+BLOCK "000004b0"
+{
+VALUE "FileDescription", "WinForge - Windows setup and tuning"
+VALUE "FileVersion", "1.0.0"
+VALUE "ProductName", "WinForge"
+VALUE "ProductVersion", "1.0.0"
+}
+}
+BLOCK "VarFileInfo" {
+VALUE "Translation", 0x0, 0x04b0
+}
+}
+1 ICON "F:\\PROJECTS\\Windows app\\Optimizator\\target\\debug\\build\\winforge/f6aa92f28295e296\\out\\app.ico"
+1 24
+{
+" <assembly xmlns=""urn:schemas-microsoft-com:asm.v1"" manifestVersion=""1.0""> "
+" <trustInfo xmlns=""urn:schemas-microsoft-com:asm.v3""><security><requestedPrivileges> "
+" <requestedExecutionLevel level=""asInvoker"" uiAccess=""false""/> "
+" </requestedPrivileges></security></trustInfo> "
+" <compatibility xmlns=""urn:schemas-microsoft-com:compatibility.v1""><application> "
+" <supportedOS Id=""{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}""/> "
+" </application></compatibility> "
+" <application xmlns=""urn:schemas-microsoft-com:asm.v3""><windowsSettings> "
+" <dpiAwareness xmlns=""http://schemas.microsoft.com/SMI/2016/WindowsSettings"">PerMonitorV2</dpiAwareness> "
+" <longPathAware xmlns=""http://schemas.microsoft.com/SMI/2016/WindowsSettings"">true</longPathAware> "
+" </windowsSettings></application> "
+" </assembly> "
+}
+

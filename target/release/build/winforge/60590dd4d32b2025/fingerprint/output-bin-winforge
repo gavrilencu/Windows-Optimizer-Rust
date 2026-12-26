@@ -1,0 +1,1 @@
+{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["eframe","lucide_icons","serde","serde_json","windows_sys","winreg"]}

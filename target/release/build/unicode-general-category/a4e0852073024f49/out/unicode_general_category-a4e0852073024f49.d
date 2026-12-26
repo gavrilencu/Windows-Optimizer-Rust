@@ -1,0 +1,12 @@
+F:\PROJECTS\Windows app\Optimizator\target\release\build\unicode-general-category/a4e0852073024f49\out\unicode_general_category-a4e0852073024f49.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\category.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\tables.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\unicode-general-category/a8ead18aa9436895\out/category.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\unicode-general-category/a4e0852073024f49\out\libunicode_general_category-a4e0852073024f49.rlib: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\category.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\tables.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\unicode-general-category/a8ead18aa9436895\out/category.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\unicode-general-category/a4e0852073024f49\out\libunicode_general_category-a4e0852073024f49.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\category.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\tables.rs F:\PROJECTS\Windows\ app\Optimizator\target\release\build\unicode-general-category/a8ead18aa9436895\out/category.rs
+
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\lib.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\category.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-general-category-1.1.0\src\tables.rs:
+F:\PROJECTS\Windows\ app\Optimizator\target\release\build\unicode-general-category/a8ead18aa9436895\out/category.rs:
+
+# env-dep:OUT_DIR=F:\\PROJECTS\\Windows app\\Optimizator\\target\\release\\build\\unicode-general-category/a8ead18aa9436895\\out

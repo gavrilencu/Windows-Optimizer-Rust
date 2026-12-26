@@ -1,0 +1,9 @@
+F:\PROJECTS\Windows app\Optimizator\target\release\build\linebender_resource_handle/0d8dcc8fadeb0de5\out\linebender_resource_handle-0d8dcc8fadeb0de5.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\blob.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\font.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\linebender_resource_handle/0d8dcc8fadeb0de5\out\liblinebender_resource_handle-0d8dcc8fadeb0de5.rlib: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\blob.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\font.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\linebender_resource_handle/0d8dcc8fadeb0de5\out\liblinebender_resource_handle-0d8dcc8fadeb0de5.rmeta: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\lib.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\blob.rs C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\font.rs
+
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\lib.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\blob.rs:
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linebender_resource_handle-0.1.1\src\font.rs:

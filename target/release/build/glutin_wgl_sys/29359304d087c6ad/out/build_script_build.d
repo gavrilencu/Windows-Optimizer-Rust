@@ -1,0 +1,5 @@
+F:\PROJECTS\Windows app\Optimizator\target\release\build\glutin_wgl_sys/29359304d087c6ad\out\build_script_build.d: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\glutin_wgl_sys-0.6.1\build.rs
+
+F:\PROJECTS\Windows app\Optimizator\target\release\build\glutin_wgl_sys/29359304d087c6ad\out\build_script_build.exe: C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\glutin_wgl_sys-0.6.1\build.rs
+
+C:\Users\Developer\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\glutin_wgl_sys-0.6.1\build.rs:
