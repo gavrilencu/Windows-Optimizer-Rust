@@ -1,0 +1,153 @@
+//! Read-only facts about the machine and the account being tuned.
+
+use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
+use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
+use windows_sys::Win32::System::SystemInformation::{
+    GetLocalTime, GlobalMemoryStatusEx, MEMORYSTATUSEX,
+};
+
+use crate::elevation::{self, wide};
+use crate::reg::{self, Root};
+
+pub struct Env {
+    pub elevated: bool,
+    /// SID of the person whose per-user settings are changed.
+    pub sid: String,
+    pub user: String,
+    /// False when UAC was answered with a different administrator's credentials.
+    pub same_user: bool,
+    pub build: u32,
+    pub os: String,
+    pub cpu: String,
+    pub threads: usize,
+    pub gpus: Vec<String>,
+    pub ram_gb: f64,
+    pub domain: Option<String>,
+}
+
+const NT: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+const DISPLAY: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+
+impl Env {
+    pub fn detect(elevated: bool, target_sid: Option<String>) -> Self {
+        let own = elevation::current_sid().unwrap_or_default();
+        let sid = target_sid.unwrap_or_else(|| own.clone());
+        let build: u32 =
+            reg::lm_text(NT, "CurrentBuildNumber").and_then(|b| b.parse().ok()).unwrap_or(0);
+        // ProductName still says "Windows 10" on Windows 11.
+        let mut product = reg::lm_text(NT, "ProductName").unwrap_or_else(|| "Windows".into());
+        if build >= 22000 {
+            product = product.replace("Windows 10", "Windows 11");
+        }
+        let os = format!(
+            "{product} {} (build {build}.{})",
+            reg::lm_text(NT, "DisplayVersion").unwrap_or_default(),
+            reg::dword(NT, "UBR").unwrap_or(0)
+        );
+        let mut gpus: Vec<String> = reg::subkeys(DISPLAY)
+            .iter()
+            .filter(|k| k.starts_with('0'))
+            .filter_map(|k| reg::lm_text(&format!(r"{DISPLAY}\{k}"), "DriverDesc"))
+            .collect();
+        gpus.sort();
+        gpus.dedup();
+
+        let mut mem: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
+        mem.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+        unsafe { GlobalMemoryStatusEx(&mut mem) };
+        const GB: f64 = 1_073_741_824.0;
+        Self {
+            elevated,
+            user: elevation::account_name(&sid).unwrap_or_else(|| sid.clone()),
+            same_user: own == sid,
+            sid,
+            build,
+            os,
+            cpu: reg::lm_text(
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+                "ProcessorNameString",
+            )
+            .map_or_else(|| "Unknown CPU".into(), |s| s.trim().to_owned()),
+            threads: std::thread::available_parallelism().map_or(1, usize::from),
+            gpus,
+            ram_gb: mem.ullTotalPhys as f64 / GB,
+            domain: reg::lm_text(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "Domain")
+                .filter(|d| !d.is_empty()),
+        }
+    }
+
+    /// Profile folder of the target user.
+    pub fn profile(&self) -> Option<std::path::PathBuf> {
+        let key = format!(r"{NT}\ProfileList\{}", self.sid);
+        reg::lm_text(&key, "ProfileImagePath").map(std::path::PathBuf::from).filter(|p| p.is_absolute())
+    }
+
+    /// Folder names such as Desktop that OneDrive has taken over.
+    pub fn onedrive_folders(&self) -> Vec<&'static str> {
+        const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
+        [("Desktop", "Desktop"), ("Personal", "Documents"), ("My Pictures", "Pictures")]
+            .into_iter()
+            .filter(|(v, _)| {
+                reg::text(Root::User, &self.sid, KEY, v)
+                    .is_some_and(|p| p.to_lowercase().contains("onedrive"))
+            })
+            .map(|(_, label)| label)
+            .collect()
+    }
+}
+
+/// (free, total) bytes of the Windows drive.
+pub fn disk_space() -> (u64, u64) {
+    let dir = crate::exec::system_dir();
+    let (mut free, mut total) = (0u64, 0u64);
+    unsafe {
+        GetDiskFreeSpaceExW(wide(&dir.to_string_lossy()).as_ptr(), &mut free, &mut total, std::ptr::null_mut())
+    };
+    (free, total)
+}
+
+/// Windows' own time format: 100 ns ticks since 1601.
+pub fn filetime(t: std::time::SystemTime) -> u64 {
+    let secs = t.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    secs * 10_000_000 + 116_444_736_000_000_000
+}
+
+/// `2026-01-31 14:05` in local time.
+pub fn format_time(t: std::time::SystemTime) -> String {
+    let ticks = filetime(t);
+    let ft = FILETIME { dwLowDateTime: ticks as u32, dwHighDateTime: (ticks >> 32) as u32 };
+    unsafe {
+        let (mut utc, mut l): (SYSTEMTIME, SYSTEMTIME) = std::mem::zeroed();
+        if FileTimeToSystemTime(&ft, &mut utc) == 0
+            || SystemTimeToTzSpecificLocalTime(std::ptr::null(), &utc, &mut l) == 0
+        {
+            return String::new();
+        }
+        format!("{:04}-{:02}-{:02} {:02}:{:02}", l.wYear, l.wMonth, l.wDay, l.wHour, l.wMinute)
+    }
+}
+
+fn local_time() -> SYSTEMTIME {
+    let mut t: SYSTEMTIME = unsafe { std::mem::zeroed() };
+    unsafe { GetLocalTime(&mut t) };
+    t
+}
+
+/// `2026-01-31 14:05:09`
+pub fn timestamp() -> String {
+    let t = local_time();
+    format!(
+        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
+    )
+}
+
+/// `20260131-140509-123`, sortable and usable as a file name.
+pub fn stamp_id() -> String {
+    let t = local_time();
+    format!(
+        "{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds
+    )
+}
