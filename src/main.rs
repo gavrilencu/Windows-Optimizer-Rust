@@ -13,6 +13,7 @@ mod network;
 mod performance;
 mod ports;
 mod prefs;
+mod programs;
 mod reg;
 mod setup_file;
 mod style;

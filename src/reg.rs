@@ -144,6 +144,10 @@ pub fn lm_text(path: &str, name: &str) -> Option<String> {
     text(Root::Machine, "", path, name)
 }
 
+pub fn keys(root: Root, sid: &str, path: &str) -> Vec<String> {
+    open(root, sid, path).ok().flatten().map(|k| k.enum_keys().flatten().collect()).unwrap_or_default()
+}
+
 pub fn subkeys(path: &str) -> Vec<String> {
     match open(Root::Machine, "", path) {
         Ok(Some(k)) => k.enum_keys().flatten().collect(),

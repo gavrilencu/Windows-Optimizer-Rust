@@ -575,11 +575,16 @@ fn dev_sections() {
     shot(&mut h, "dev-git");
     h.state_mut().dev.section = Section::Ports;
     h.state_mut().dev.show_system = true;
+    // Only rows in view are drawn, and this PC may have any number of them.
+    let tall = 1000.0 + 44.0 * h.state().dev.info.as_ref().unwrap().ports.len() as f32;
+    h.set_size([1180.0, tall].into());
     h.run_steps(5);
     let ports = &h.state().dev.info.as_ref().unwrap().ports;
     let locked = ports.iter().filter(|p| p.lock.is_some()).count();
     assert!(ports.iter().any(|p| p.port == 135 && p.lock.is_some()), "RPC is part of Windows");
     assert_eq!(h.query_all_by_label("Locked").count(), locked);
+    h.set_size([1180.0, 780.0].into());
+    h.run_steps(5);
     shot(&mut h, "dev-ports");
 }
 
@@ -694,4 +699,103 @@ fn style_page() {
     h.state_mut().env = Arc::new(Env::detect(false, None));
     h.run_steps(5);
     assert!(h.query_all_by_label("Apply").all(|b| b.accesskit_node().is_disabled()), "preview mode changes nothing");
+}
+
+fn sample_programs() -> crate::programs::Found {
+    use crate::programs::{Kind, Program};
+    let p = |name: &str, kind, folder: &str, exe: &str, more| Program {
+        name: name.into(), publisher: "Example".into(), version: "1.2.3".into(), kind, folder: folder.into(), exe: PathBuf::from(folder).join(exe),
+        dirs: vec![folder.into()], vars: Vec::new(), more, icon: None,
+    };
+    let mut list = vec![
+        p("Blender", Kind::Program, r"Q:\Blender\blender-5.3.1", "blender-launcher.exe", 1),
+        p("Java (jdk-21)", Kind::Tool, r"Q:\Java\jdk-21\bin", "javac.exe", 30),
+        p("Space Game with quite a long name that does not fit: Definitive Edition", Kind::Game, r"Q:\Games\Space Game", "space.exe", 0),
+    ];
+    list.extend((0..400).map(|n| p(&format!("Tool {n}"), Kind::Tool, &format!(r"Q:\Tools\{n}"), "tool.exe", 0)));
+    // In PATH on every PC.
+    let mut ping = p("Ping", Kind::Tool, "", "ping.exe", 0);
+    ping.folder = crate::exec::system_dir();
+    ping.dirs = vec![ping.folder.clone()];
+    ping.exe = ping.folder.join("ping.exe");
+    list.push(ping);
+    crate::programs::Found { list, cancelled: false }
+}
+
+#[test]
+fn programs_page() {
+    let mut h = open(Tab::Programs, true);
+    let start = Instant::now();
+    while h.state().programs.drives.as_ref().is_none_or(|d| d.get().is_none()) {
+        assert!(start.elapsed() < Duration::from_secs(40));
+        std::thread::sleep(Duration::from_millis(50));
+        h.step();
+    }
+    h.run_steps(5);
+    let drives = h.state().programs.drives.as_ref().unwrap().get().unwrap().clone();
+    assert!(drives.iter().filter(|d| d.windows).count() == 1);
+    assert!(h.state().programs.picked_drives.iter().all(|p| drives.iter().any(|d| d.root == *p && !d.windows)));
+    let letter = drives[0].root.to_string_lossy().trim_end_matches('\\').to_owned();
+    let before = h.state().programs.picked_drives.contains(&drives[0].root);
+    h.get_by_label(&format!("Drive {letter}")).click();
+    h.run_steps(3);
+    assert_ne!(h.state().programs.picked_drives.contains(&drives[0].root), before);
+    h.state_mut().programs.picked_drives.clear();
+    h.run_steps(3);
+    assert!(h.get_by_label("Find programs").accesskit_node().is_disabled());
+    assert!(h.query_by_label("Add to Windows").is_none());
+
+    let has = |h: &Harness<'static, App>, name| h.query_by_role_and_label(egui::Role::CheckBox, name).is_some();
+    let env = h.state().env.clone();
+    h.state_mut().programs.set(sample_programs(), &env);
+    h.run_steps(5);
+    assert!(!has(&h, "Ping") && has(&h, "Blender"));
+    assert!(h.get_by_label("Add to Windows").accesskit_node().is_disabled());
+    h.get_by_label("Already known (1)").click();
+    h.run_steps(5);
+    assert!(has(&h, "Ping") && !has(&h, "Blender"));
+    h.get_by_label("Not known to Windows (403)").click();
+    h.run_steps(5);
+    h.get_by_role_and_label(egui::Role::CheckBox, "Blender").click();
+    h.run_steps(5);
+    assert!(h.state().programs.picked.len() == 1 && !h.get_by_label("Add to Windows").accesskit_node().is_disabled());
+    shot(&mut h, "programs-sample");
+    h.set_size([900.0, 600.0].into());
+    h.run_steps(5);
+    shot(&mut h, "programs-sample-900");
+    h.state_mut().programs.search = "jdk".into();
+    h.run_steps(3);
+    h.get_by_label("Select all").click();
+    h.run_steps(3);
+    assert_eq!(h.state().programs.picked.len(), 2);
+    for t in ["Add to PATH", "Add to the Start menu"] {
+        h.get_by_role_and_label(egui::Role::CheckBox, t).click();
+    }
+    h.run_steps(3);
+    assert!(h.get_by_label("Add to Windows").accesskit_node().is_disabled(), "nowhere to add to");
+    h.get_by_role_and_label(egui::Role::CheckBox, "Add to PATH").click();
+    h.state_mut().env = Arc::new(Env::detect(false, None));
+    h.run_steps(3);
+    assert!(h.get_by_label("Add to Windows").accesskit_node().is_disabled(), "preview mode changes nothing");
+}
+
+/// Real programs, for pictures: `WINFORGE_SCAN` names the drives.
+#[test]
+fn programs_real() {
+    let Ok(v) = std::env::var("WINFORGE_SCAN") else { return };
+    let mut h = open(Tab::Programs, true);
+    h.state_mut().start(Job::FindPrograms(v.split(';').map(PathBuf::from).collect()));
+    wait(&mut h);
+    assert!(!h.state().programs.rows.is_empty());
+    h.state_mut().programs.show = super::programs::Show::All;
+    h.state_mut().programs.picked.extend([1, 3]);
+    for (name, mode, romanian, size) in [("dark", Mode::Dark, false, [1180.0, 1000.0]), ("light", Mode::Light, false, [1180.0, 1000.0]), ("ro", Mode::Dark, true, [900.0, 700.0])] {
+        h.state_mut().prefs = Prefs { mode, romanian, ..Default::default() };
+        h.set_size(size.into());
+        h.run_steps(10);
+        shot(&mut h, &format!("programs-real-{name}"));
+    }
+    for m in super::lang::MISSING.take() {
+        println!("Not translated: {m}");
+    }
 }

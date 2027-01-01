@@ -9,6 +9,7 @@ mod lab;
 mod lang;
 mod logs;
 mod performance;
+mod programs;
 mod scene;
 mod settings;
 mod storage;
@@ -48,13 +49,14 @@ pub enum Tab {
     Installer,
     Dev,
     Storage,
+    Programs,
     Logs,
     Settings,
 }
 
 impl Tab {
     /// Tab, command-line name, title, icon and what the page is for.
-    const ALL: [(Tab, &'static str, &'static str, Icon, &'static str); 12] = [
+    const ALL: [(Tab, &'static str, &'static str, Icon, &'static str); 13] = [
         (Tab::Dashboard, "dashboard", "Dashboard", Icon::Home, "This PC at a glance, and presets to start from"),
         (Tab::Debloat, "debloat", "Debloat & Apps", Icon::Broom, "Remove preinstalled apps, telemetry and promotions"),
         (Tab::System, "system", "FPS & System", Icon::Gauge, "Gaming, power and background settings"),
@@ -65,6 +67,7 @@ impl Tab {
         (Tab::Installer, "installer", "Dev & App Installer", Icon::Apps, "Install, update and remove apps with winget"),
         (Tab::Dev, "dev", "Dev Setup", Icon::WrenchScrewdriver, "Windows features, PATH, Git, SSH keys and ports in use"),
         (Tab::Storage, "storage", "Storage & Cache", Icon::Storage, "Clear caches, old node_modules and large files"),
+        (Tab::Programs, "programs", "Programs on Disks", Icon::FolderOpen, "Find programs on your other drives and add them to this Windows"),
         (Tab::Logs, "logs", "Logs & Rollback", Icon::History, "Undo changes and export reports"),
         (Tab::Settings, "settings", "Settings", Icon::Settings, "Language, colours and moving to another PC"),
     ];
@@ -138,6 +141,7 @@ pub struct App {
     snapshots: Vec<Snapshot>,
     reboot: bool,
     storage: storage::Storage,
+    programs: programs::Programs,
     /// (free, total) bytes of the Windows drive.
     disk: (u64, u64),
     toast: Option<(String, Color32, Instant)>,
@@ -195,6 +199,7 @@ impl App {
             snapshots: Vec::new(),
             reboot: false,
             storage: Default::default(),
+            programs: Default::default(),
             disk: sysinfo::disk_space(),
             toast: None,
             env,
@@ -293,6 +298,8 @@ impl App {
                     self.lab.dns = r;
                 }
                 Event::RebootNeeded => self.reboot = true,
+                Event::ProgramsLive(p) => self.programs.live = Some(p),
+                Event::Programs(f) => self.programs.set(f, &self.env),
                 Event::StorageLive(l) => self.storage.live = Some(l),
                 Event::StorageScan(r) => self.storage.set_result(r),
                 Event::Cleaning(t) => self.storage.cleaning = t,
@@ -300,6 +307,8 @@ impl App {
                 Event::Done(r) => {
                     self.worker.busy = false;
                     self.storage.scanning = false;
+                    self.programs.scanning = false;
+                    self.programs.refresh(&self.env);
                     self.disk = sysinfo::disk_space();
                     self.reload_snapshots();
                     match r {
@@ -381,6 +390,7 @@ impl App {
             Tab::Network => on(Page::Network),
             Tab::Dev => on(Page::Dev),
             Tab::Installer => self.packages.len(),
+            Tab::Programs => self.programs.picked.len(),
             _ => 0,
         }
     }
@@ -746,9 +756,13 @@ impl eframe::App for App {
                 .frame(egui::Frame::new().fill(pal().rail).inner_margin(Margin::symmetric(16, 10)))
                 .show(ui, |ui| self.console(ui));
         }
-        if matches!(self.tab, Tab::Debloat | Tab::System | Tab::Network | Tab::Installer) || (self.tab == Tab::Dev && self.dev_has_actions()) {
+        if matches!(self.tab, Tab::Debloat | Tab::System | Tab::Network | Tab::Installer) || (self.tab == Tab::Dev && self.dev_has_actions()) || (self.tab == Tab::Programs && !self.programs.rows.is_empty()) {
             egui::Panel::bottom("actions").frame(bar(pal().card, 28, 10)).show(ui, |ui| {
-                if self.tab == Tab::Installer { self.install_bar(ui) } else { self.action_bar(ui) }
+                match self.tab {
+                    Tab::Installer => self.install_bar(ui),
+                    Tab::Programs => self.programs_bar(ui),
+                    _ => self.action_bar(ui),
+                }
             });
         }
         egui::CentralPanel::default()
@@ -766,6 +780,7 @@ impl eframe::App for App {
                     Tab::Style => self.style_page(ui),
                     Tab::Lab => self.lab_page(ui),
                     Tab::Storage => self.storage_page(ui),
+                    Tab::Programs => self.programs_page(ui),
                     Tab::Installer => self.installer_page(ui),
                     Tab::Dev => self.dev_page(ui),
                     Tab::Logs => self.logs_page(ui),

@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "winforge"
-version = "1.6.0"
+version = "1.7.0"
 edition = "2024"
 description = "Windows post-install debloater, optimizer and app bootstrapper"
 publish = false
@@ -24,6 +24,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_Devices_Properties",
     "Win32_Foundation",
     "Win32_Globalization",
+    "Win32_Graphics_Gdi",
     "Win32_Media",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_WiFi",

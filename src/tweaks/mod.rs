@@ -189,6 +189,9 @@ pub enum Step {
     Feature { name: String },
     /// One setting in the user's Git configuration file.
     Git { exe: PathBuf, file: String, key: String, value: String },
+    /// Folders at the end of the user's PATH.
+    AddPath { dirs: Vec<String> },
+    Shortcut { link: PathBuf, target: PathBuf },
 }
 
 pub struct Change {
@@ -413,6 +416,21 @@ impl Step {
                     to: value.clone(),
                 }
             }
+            Step::AddPath { dirs } => {
+                let have: Vec<String> = devenv::read_path(env, Root::User).iter().map(|p| devenv::norm(p)).collect();
+                Change {
+                    target: "User PATH".into(),
+                    from: format!("{} folders", have.len()),
+                    to: format!("also {}", dirs.join("; ")),
+                    needed: dirs.iter().any(|d| !have.contains(&devenv::norm(d))),
+                }
+            }
+            Step::Shortcut { link, target } => Change {
+                target: link.display().to_string(),
+                from: if link.exists() { "exists" } else { "not set" }.into(),
+                to: target.display().to_string(),
+                needed: !link.exists(),
+            },
             Step::Service { name, start: want } => {
                 let (start, delayed) = service_start(name);
                 let off = *want == Start::Disabled;
@@ -540,6 +558,22 @@ impl Step {
             Step::Feature { name } => {
                 s.record(tweak, title, Prior::Feature { name: name.clone() })?;
                 features::set(name, true)?;
+                Ok(None)
+            }
+            Step::AddPath { dirs } => {
+                // Undo removes exactly what is new here.
+                let have: Vec<String> = devenv::read_path(env, Root::User).iter().map(|p| devenv::norm(p)).collect();
+                let new: Vec<String> = dirs.iter().filter(|d| !have.contains(&devenv::norm(d))).cloned().collect();
+                s.record(tweak, title, Prior::AddedPath { dirs: new.clone() })?;
+                devenv::add_to_path(env, devenv::USER_ENV, &new)?;
+                Ok(None)
+            }
+            Step::Shortcut { link, target } => {
+                s.record(tweak, title, Prior::Shortcut { link: link.clone() })?;
+                if let Err(e) = crate::programs::create_link(link, target) {
+                    s.forget_last();
+                    return Err(e);
+                }
                 Ok(None)
             }
             Step::Git { exe, file, key, value } => {
@@ -702,6 +736,8 @@ pub fn undo(p: &Prior, env: &Env, winget: Option<&std::path::Path>) -> Result<()
             Ok(())
         }
         Prior::Feature { name } => features::set(name, false),
+        Prior::AddedPath { dirs } => devenv::remove_from_path(env, devenv::USER_ENV, dirs),
+        Prior::Shortcut { link } => crate::programs::remove_link(link),
         Prior::Git { file, key, prior } => {
             let exe = devenv::git(env).ok_or("Git for Windows was not found")?;
             devenv::git_set(&exe, file, key, prior.as_deref())

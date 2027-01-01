@@ -32,6 +32,10 @@ pub enum Prior {
     /// A Windows feature that was off.
     Feature { name: String },
     Git { file: String, key: String, prior: Option<String> },
+    /// Folders that were not in the user's PATH before.
+    AddedPath { dirs: Vec<String> },
+    /// A shortcut that did not exist before.
+    Shortcut { link: PathBuf },
 }
 
 fn yes() -> bool {
@@ -53,6 +57,8 @@ impl Prior {
             Prior::Power { guid, .. } => format!("Power plan -> {guid}"),
             Prior::Feature { name } => format!("Windows feature {name} -> off"),
             Prior::Git { key, prior, .. } => format!("Git {key} -> {}", prior.as_deref().unwrap_or("not set")),
+            Prior::AddedPath { dirs } => format!("User PATH -> without {}", dirs.join("; ")),
+            Prior::Shortcut { link } => format!("{} -> deleted", link.display()),
             Prior::Hibernate => "Hibernation -> on".into(),
             Prior::OneDrive => "OneDrive -> reinstall".into(),
             Prior::Appx { name, .. } => format!("App {name} -> reinstall"),

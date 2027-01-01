@@ -37,7 +37,7 @@ pub enum Health {
     Offline,
 }
 
-fn norm(p: &str) -> String {
+pub fn norm(p: &str) -> String {
     expand_vars(p).trim().trim_matches('"').trim_end_matches('\\').replace('/', "\\").to_lowercase()
 }
 
@@ -73,7 +73,7 @@ pub fn check(entries: &[String], before: &[String]) -> Vec<Health> {
         .collect()
 }
 
-fn check_path_entry(e: &str) -> Result<(), String> {
+pub fn check_path_entry(e: &str) -> Result<(), String> {
     if e.contains(['"', '<', '>', '|', '*', '?', ';', '\0']) {
         return Err(format!("\"{e}\" has a character that folders cannot have"));
     }
@@ -81,6 +81,35 @@ fn check_path_entry(e: &str) -> Result<(), String> {
         return Err(format!("\"{e}\" is not a full path"));
     }
     Ok(())
+}
+
+/// Add folders at the end of the user's PATH, so commands that work today stay first.
+pub fn add_to_path(env: &Env, path: &str, dirs: &[String]) -> Result<(), String> {
+    edit_path(env, path, |list| {
+        let have: HashSet<String> = list.iter().map(|p| norm(p)).collect();
+        list.extend(dirs.iter().filter(|d| !have.contains(&norm(d))).cloned());
+    })
+}
+
+/// Take out only these folders. Whatever else was added since then stays.
+pub fn remove_from_path(env: &Env, path: &str, dirs: &[String]) -> Result<(), String> {
+    let gone: HashSet<String> = dirs.iter().map(|d| norm(d)).collect();
+    edit_path(env, path, |list| list.retain(|p| !gone.contains(&norm(p))))
+}
+
+fn edit_path(env: &Env, path: &str, edit: impl FnOnce(&mut Vec<String>)) -> Result<(), String> {
+    let old = reg::read(Root::User, &env.sid, path, "Path").map_err(|e| format!("PATH: {e}"))?;
+    if old.as_ref().is_some_and(|v| v.as_text().is_none()) {
+        return Err("PATH has an unexpected type, so it was left alone".into());
+    }
+    let before = split_path(&old.as_ref().and_then(RawVal::as_text).unwrap_or_default());
+    let mut list = before.clone();
+    edit(&mut list);
+    if list == before {
+        return Ok(());
+    }
+    let val = RawVal { kind: old.map_or(2, |v| v.kind), bytes: RawVal::sz(&list.join(";")).bytes };
+    reg::write(Root::User, &env.sid, path, "Path", &val).map_err(|e| format!("PATH: {e}"))
 }
 
 /// `loaded` is what the editor started from; if PATH has changed since, saving would lose that.
@@ -203,7 +232,7 @@ pub fn git(env: &Env) -> Option<PathBuf> {
 }
 
 /// A link here could send our administrator rights to some other file.
-fn no_link(p: &Path) -> Result<(), String> {
+pub fn no_link(p: &Path) -> Result<(), String> {
     match fs::symlink_metadata(p) {
         Ok(m) if m.file_type().is_symlink() => Err(format!("{} is a link; WinForge does not write through links", p.display())),
         _ => Ok(()),
@@ -464,5 +493,26 @@ mod tests {
         assert!(create_key_in(&dir, &env, "other", "", "abc").is_err());
         create_key_in(&dir, &env, "other", "with pass", "long enough").unwrap();
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn path_entries_are_added_and_removed_alone() {
+        let env = Env::detect(false, None);
+        let key = r"Software\WinForgePathTest";
+        let (hive, full) = (winreg::RegKey::predef(winreg::enums::HKEY_USERS), format!(r"{}\{key}", env.sid));
+        let _ = hive.delete_subkey_all(&full);
+        let now = || reg::read(Root::User, &env.sid, key, "Path").unwrap().unwrap();
+        let first = RawVal { kind: 2, bytes: RawVal::sz(r"%USERPROFILE%\bin;D:\One\").bytes };
+        reg::write(Root::User, &env.sid, key, "Path", &first).unwrap();
+        add_to_path(&env, key, &[r"d:\one".into(), r"E:\Two".into(), r"E:\Three".into()]).unwrap();
+        assert_eq!((now().kind, now().as_text().unwrap().as_str()), (2, r"%USERPROFILE%\bin;D:\One\;E:\Two;E:\Three"));
+        // Added by another program in the meantime.
+        let later = RawVal { kind: 2, bytes: RawVal::sz(r"%USERPROFILE%\bin;D:\One\;E:\Two;E:\Three;F:\Later").bytes };
+        reg::write(Root::User, &env.sid, key, "Path", &later).unwrap();
+        remove_from_path(&env, key, &[r"E:\Two".into(), r"E:\Three".into()]).unwrap();
+        assert_eq!(now().as_text().unwrap(), r"%USERPROFILE%\bin;D:\One\;F:\Later");
+        reg::write(Root::User, &env.sid, key, "Path", &RawVal::dword(1)).unwrap();
+        assert!(add_to_path(&env, key, &[r"E:\Two".into()]).is_err());
+        hive.delete_subkey_all(&full).unwrap();
     }
 }

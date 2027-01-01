@@ -37,6 +37,17 @@ people have run the program.
 **Save setup** writes your apps and active settings to a `.json` file. **Load setup** reads it, or a file from
 `winget export`, and only fills in the selection. The file has no passwords or licences.
 
+## Programs on other drives
+
+After a fresh Windows, **Programs on Disks** looks through the drives you choose and lists the programs, games and
+tools on them. Tick the ones you want and press **Add to Windows**:
+
+- **PATH**: their folders go at the end of your own PATH. `JAVA_HOME` and `ANDROID_HOME` are set if missing.
+- **Start menu**: a shortcut, and an *App Paths* entry so the program also starts with Win+R. Terminal tools are left out.
+
+Programs that need drivers, services or registry entries must be installed again, into the same folder.
+WinForge only reads the programs it finds and never starts them.
+
 ## Undo
 
 1. **Logs & Rollback > Restore all**, or **Undo this** for one item.
@@ -46,6 +57,7 @@ people have run the program.
 **Performance & Input** and **Network & Ping Lab** also have their own undo: *Restore original state* (startup),
 *Restore session* (gaming session), *Undo* (MSI mode, key repeat), *Back to my original plan*, and *Back to automatic (DHCP)* for DNS.
 **Dev Setup** has *Undo all* for PATH, variables and Git. Windows features are undone in **Logs & Rollback**.
+**Programs on Disks** has *Undo all*, which takes out only what that page added.
 **Windows Style** has *Back to my look*. It cannot bring back a wallpaper slideshow, Spotlight, or a picture that was deleted.
 
 If Windows does not start after an MSI mode change, start in Safe Mode (Windows Recovery > Troubleshoot > Advanced
@@ -73,6 +85,7 @@ Not undone: permanent deletions, installed or uninstalled packages, SSH keys, st
 | `src/performance.rs` | Startup items, GPU and MSI mode, gaming session, input |
 | `src/cleaner.rs` | Cache cleanup, large-file scan, checked deletion |
 | `src/installer/` | winget install, update, uninstall and PATH check; `catalog.rs` lists the apps, `bundles.rs` the ready-made sets |
+| `src/programs.rs`, `src/ui/programs.rs` | Finds programs on other drives; adds them to PATH and the Start menu |
 | `src/features.rs` | Optional Windows features through DISM |
 | `src/devenv.rs` | PATH, environment variables, Git settings, SSH keys |
 | `src/ui/scene.rs`, `src/ui/*.wgsl` | The live 3D motherboard on the dashboard, drawn with the graphics card |

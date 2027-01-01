@@ -1559,3 +1559,50 @@ This Windows version has no curl.exe, which is needed for downloads. Update Wind
 Nothing was changed: the picture could not be downloaded (curl code {}). Check your internet connection and the free space.|Nu s-a schimbat nimic: imaginea nu a putut fi descărcată (cod curl {}). Verifică internetul și spațiul liber.
 Nothing was changed: the download was stopped ({})|Nu s-a schimbat nimic: descărcarea a fost oprită ({})
 Nothing was changed: the downloaded file is not the expected picture. Try again or choose another one.|Nu s-a schimbat nimic: fișierul descărcat nu este imaginea așteptată. Încearcă din nou sau alege alta.
+Programs on Disks|Programe pe discuri
+Find programs on your other drives and add them to this Windows|Găsește programele de pe celelalte discuri și adaugă-le în acest Windows
+Drive|Discul
+{} free of {}|{} liberi din {}
+Reading the drives|Se citesc discurile
+Read the drives again|Recitește discurile
+Find programs|Caută programe
+Looking for programs|Se caută programe
+Looked in {} folders, found {} programs|Dosare verificate: {}, programe găsite: {}
+Looked in {} folders, found {} programs (stopped early)|Dosare verificate: {}, programe găsite: {} (oprit înainte de final)
+Found {} programs|Programe găsite: {}
+Large hard disks can take a few minutes. You can stop at any time.|Discurile mari pot dura câteva minute. Poți opri oricând.
+No programs found|Nu s-au găsit programe
+Choose another drive and scan again.|Alege alt disc și caută din nou.
+Bring your programs back after a new Windows|Adu-ți programele înapoi după reinstalarea Windows
+Choose the drives, scan them, tick your programs, and WinForge adds them to PATH and the Start menu.|Alege discurile, caută, bifează programele, iar WinForge le adaugă în PATH și în meniul Start.
+Portable programs, tools and most games work straight away. A program that needs its own drivers, services or registry entries must be installed again, into the same folder. WinForge never starts or changes the programs it finds.|Programele portabile, uneltele și majoritatea jocurilor merg imediat. Un program care are nevoie de drivere, servicii sau intrări proprii în registru trebuie instalat din nou, în același dosar. WinForge nu pornește și nu modifică programele găsite.
+Programs were added to this Windows from here.|De aici s-au adăugat programe în acest Windows.
+PATH and the Start menu entries added from this page|PATH și intrările din meniul Start adăugate de pe această pagină
+Not known to Windows ({})|Necunoscute de Windows ({})
+Already known ({})|Deja cunoscute ({})
+All ({})|Toate ({})
+Everything|Orice tip
+Programs|Programe
+Tools|Unelte
+Search by name or folder|Caută după nume sau dosar
+Nothing here|Nimic aici
+Change the filter or the search.|Schimbă filtrul sau căutarea.
+For the terminal|Pentru terminal
+In PATH|În PATH
+In Start|În Start
+and {} other commands|și alte comenzi: {}
+Publisher: {}|Editor: {}
+For PATH: {}|Pentru PATH: {}
+Also sets {} = {}|Setează și {} = {}
+Tick the programs that Windows should know.|Bifează programele pe care să le cunoască Windows.
+Add to Windows|Adaugă în Windows
+Restart as admin first|Repornește mai întâi ca administrator
+Start menu|Meniul Start
+Add to the Start menu|Adaugă în meniul Start
+Add to PATH|Adaugă în PATH
+Adds the program to the Start menu and search, and lets you start it with Win+R. Tools for the terminal are left out.|Adaugă programul în meniul Start și în căutare și îl poți porni cu Win+R. Uneltele pentru terminal nu sunt incluse.
+Lets you start the program by name in a terminal. Folders go at the end of your own PATH, so nothing that works today changes.|Poți porni programul după nume în terminal. Dosarele se adaugă la sfârșitul PATH-ului tău, deci ce merge azi rămâne neschimbat.
+Nothing to add: these programs are there already, or are single files in Downloads or on the desktop, which do not belong in PATH|Nimic de adăugat: aceste programe sunt deja acolo sau sunt fișiere separate din Descărcări ori de pe desktop, care nu au ce căuta în PATH
+PATH would become too long for Windows. Select fewer programs, or leave out PATH for some of them|PATH ar deveni prea lung pentru Windows. Selectează mai puține programe sau lasă unele fără PATH
+Add programs to PATH|Adaugă programe în PATH
+Add to Start: {}|Adaugă în Start: {}

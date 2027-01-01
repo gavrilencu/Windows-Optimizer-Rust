@@ -18,6 +18,7 @@ use crate::installer::{self, Action, Installed, Outcome};
 use crate::net_bench::{self, BenchRun, DnsResult, Target};
 use crate::performance::{self, PerfInfo};
 use crate::ports::{self, Listener};
+use crate::programs;
 use crate::sysinfo::{self, Env};
 use crate::style;
 use crate::walls::{self, Photo};
@@ -89,6 +90,8 @@ pub enum Job {
     Undo { snap: Snapshot, only: Option<String> },
     Packages(Action, Vec<String>),
     ScanDev,
+    /// Look for programs on these drives.
+    FindPrograms(Vec<PathBuf>),
     StopPort(Listener),
     /// Not stored anywhere, and never logged with its passphrase.
     SshKey { name: String, comment: String, passphrase: String },
@@ -127,6 +130,8 @@ pub enum Event {
     Dns(Vec<DnsResult>),
     RebootNeeded,
     StorageLive(Live),
+    ProgramsLive(programs::Progress),
+    Programs(programs::Found),
     StorageScan(ScanResult),
     /// Running totals of a cleanup.
     Cleaning(String),
@@ -222,7 +227,7 @@ impl Worker {
 }
 
 fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<String, String> {
-    let changes_system = !matches!(job, Job::Scan | Job::ScanDev | Job::Plan(_) | Job::ScanStorage(_) | Job::ScanPerf | Job::Bench { .. } | Job::DnsBench(_));
+    let changes_system = !matches!(job, Job::Scan | Job::ScanDev | Job::FindPrograms(_) | Job::Plan(_) | Job::ScanStorage(_) | Job::ScanPerf | Job::Bench { .. } | Job::DnsBench(_));
     if changes_system && !env.elevated {
         return Err("Preview mode: restart as administrator to make changes".into());
     }
@@ -312,6 +317,13 @@ fn run(job: Job, env: &Env, winget: Option<&Path>, s: &mut Sink) -> Result<Strin
             let r = packages(action, &ids, env, winget, s);
             list_installed(winget, s);
             r
+        }
+        Job::FindPrograms(roots) => {
+            s.send(Event::Progress("Looking for programs".into(), 0.0));
+            let r = programs::scan(&roots, &s.cancel_flag(), &|p| s.send(Event::ProgramsLive(p)))?;
+            let text = format!("Found {} programs", r.list.len());
+            s.send(Event::Programs(r));
+            Ok(text)
         }
         Job::ScanDev => {
             s.send(Event::Progress("Reading PATH, Git and ports".into(), 0.0));
@@ -619,8 +631,8 @@ fn after_change<'a>(ids: impl Iterator<Item = &'a str>, env: &Env, s: &mut Sink)
     // Startup and profile switches overlap with these catalog entries.
     let related = ["telemetry-tasks", "power-high", "power-ultimate"].iter().filter_map(|i| tweaks::find(i));
     s.send(Event::States(known.chain(related).map(|t| (t.id, tweaks::detect(t, env))).collect()));
-    let dev = |i: &&str| ["env-", "git-", "port-"].iter().any(|p| i.starts_with(p));
-    if ids.iter().any(|i| i.starts_with("env-")) {
+    let dev = |i: &&str| ["env-", "git-", "port-", "apps-"].iter().any(|p| i.starts_with(p));
+    if ids.iter().any(|i| i.starts_with("env-") || i.starts_with("apps-")) {
         devenv::broadcast();
     }
     if ids.iter().any(dev) {

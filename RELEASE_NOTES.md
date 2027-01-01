@@ -6,6 +6,14 @@ Programul nu este semnat digital, așa că Windows SmartScreen poate afișa un a
 
 Pentru limba română: **Settings > Language > Română**.
 
+## Noutăți în 1.7.0
+
+- **Programe pe discuri (pagină nouă):** după o reinstalare Windows, alegi discurile, WinForge găsește programele, jocurile și uneltele de pe ele, iar tu bifezi ce vrei să cunoască noul Windows.
+- **PATH:** programele pot fi pornite după nume din terminal. Dosarele se adaugă la sfârșitul PATH-ului tău. Pentru Java și Android SDK se setează și `JAVA_HOME`, respectiv `ANDROID_HOME`, dacă lipsesc.
+- **Meniul Start și Win+R:** programele și jocurile apar în meniul Start și în căutare.
+- **Anulează tot** scoate exact ce s-a adăugat de pe pagină și păstrează restul.
+- Programele care au nevoie de drivere, servicii sau intrări proprii în registru trebuie instalate din nou, în același dosar.
+
 ## Noutăți în 1.6.0
 
 - **Panou 3D animat:** o placă de bază în timp real. Fiecare coloană este un fir al procesorului și urcă după încărcarea lui, iar memoria și discul se luminează cât sunt de pline. O poți roti cu mouse-ul. Se mișcă doar cât fereastra e în față și se poate opri din Setări.
